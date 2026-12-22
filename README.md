@@ -4,32 +4,36 @@ A reusable Agent Skill that turns project discussions into a durable, traceable
 specification and continuously maintainable human/agent development context,
 including the ideas that never made it into the final design.
 
-This repository includes the skill package (`SKILL.md` + `references/`) and a
-documentation-first normative seed under `docs/` describing the current contract
-and implementation status.
+Project Context Recovery converts design conversations, exports and repository
+evidence into durable documentation for incremental development by humans and AI
+agents. It distinguishes normative invariants, requirements, concrete
+implementation, open ideas and historical decisions, and preserves existing
+code. It can also generate a bounded GitHub repository initialization prompt.
 
 ## Install
 
-Copy the entire `project-context-recovery/` directory, not only `SKILL.md`, into
-a skills directory recognized by your agent. For GitHub Copilot, documented
-project-level locations include `.github/skills/` and `.agents/skills/`; a
-personal installation can use `~/.copilot/skills/` or `~/.agents/skills/`.
+The distributable skill lives in [`skill/`](skill/README.md). Copy that
+directory, including all references, into a skill discovery directory under the
+name `project-context-recovery`.
 
-For a personal Copilot installation, after extracting the archive in the current
-directory:
+For a fresh installation in a compatible local agent:
 
 ```sh
-mkdir -p ~/.copilot/skills
-# Check that a previous installation does not already exist before copying.
-cp -R project-context-recovery ~/.copilot/skills/
+mkdir -p ~/.agents/skills
+# Only run the copy if the target does not already exist.
+cp -R skill ~/.agents/skills/project-context-recovery
 ```
+
+For updates, inspect and merge or replace your previous installation
+deliberately. See the [skill usage guide](skill/README.md) for other
+host-specific locations and source transfer.
 
 The skill requires access to the actual conversation or an exported transcript
 to recover it exhaustively. An agent in an IDE does not automatically gain
 access to conversations from another chat service. Provide that export
 explicitly if needed. If the chat host supports file uploads but not skill
-discovery, attach `SKILL.md` and all files in `references/` and ask the
-assistant to follow them. This is a manual use of the instructions, not an
+discovery, attach `skill/SKILL.md` and all files in `skill/references/` and ask
+the assistant to follow them. This is a manual use of the instructions, not an
 installed skill in that host.
 
 ## Where to run it and how to identify a conversation
@@ -37,7 +41,7 @@ installed skill in that host.
 **Chat-first:** run the skill in the conversation where the project was
 discussed, including relevant uploaded exports and later turns. If the skill is
 not installed there, attach the complete ZIP or provide the folder and ask the
-assistant to follow `SKILL.md` and its references. Request a portable
+assistant to follow `skill/SKILL.md` and its references. Request a portable
 documentation directory/ZIP. A chat-only run does not audit an inaccessible
 checkout.
 
@@ -81,6 +85,21 @@ Or, in a later coding-agent session:
 > Use project-context-recovery to reconcile the supplied recovery documentation
 > with this checkout. Preserve the existing implementation and document actual
 > gaps. Do not modify production code yet.
+
+## Repository description
+
+Every full recovery reports a concise repository name (existing or proposed) and
+a single-line repository description for each independently reusable project.
+Portable recovery packages also include `REPOSITORY-DESCRIPTION.txt` per
+project, separate from the active specification when feasible. The default
+description budget is 350 characters (also checked as UTF-16 units where
+possible). The description is intended for the GitHub repository Description
+field or equivalent, not for skill discovery. Existing repositories do not need
+a duplicate tracked file. No remote metadata is changed automatically.
+
+If the project already has complete files, import them into an empty repository
+instead of regenerating them from a bootstrap prompt. A post-import audit prompt
+can help reconcile the files, but is not a standalone initialization prompt.
 
 ## Optional GitHub initialization prompt
 
@@ -146,16 +165,17 @@ scope, not simply any mandatory requirement.
 
 ## Skill files
 
-- `SKILL.md`: entry point and workflow.
-- `references/recovery-protocol.md`: extraction, evidence, classification and
-  invariant identification.
-- `references/artifact-contracts.md`: output document contracts.
-- `references/maintenance-protocol.md`: active/archive boundary, change
+- `skill/SKILL.md`: entry point and workflow.
+- `skill/references/recovery-protocol.md`: extraction, evidence, classification
+  and invariant identification.
+- `skill/references/artifact-contracts.md`: output document contracts.
+- `skill/references/maintenance-protocol.md`: active/archive boundary, change
   transaction and portable AGENTS.md starter.
-- `references/quality-gates.md`: validation checklist and behavioral evaluation
-  cases.
-- `references/execution-and-bootstrap.md`: host-independent source transfer,
-  repository reconciliation and optional bounded GitHub initialization prompt.
+- `skill/references/quality-gates.md`: validation checklist and behavioral
+  evaluation cases.
+- `skill/references/execution-and-bootstrap.md`: host-independent source
+  transfer, repository reconciliation and optional bounded GitHub initialization
+  prompt.
 
 The instructions are in English for portability; the recovered documents follow
 the project's documentation language or the user's preference. No

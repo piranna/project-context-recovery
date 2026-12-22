@@ -25,6 +25,10 @@ Record the actual source locator, read extent, ordering of continuations, source
 
 For transfers, include root README.md and AGENTS.md plus all active and archive documents. The destination is a documentation package, not automatically a new checkout. In an existing repository, extract to a staging directory and reconcile with its existing files before copying; do not blindly unzip over a working tree. Keep raw conversation files private and outside the tracked project by default. In later ordinary coding sessions, refer to AGENTS.md and relevant active docs, not the skill or raw transcript. Use the skill again for new discussions or deliberate recovery/audit/refresh.
 
+## Repository creation metadata and existing implementations
+
+Always provide a short repository description and existing or proposed name as specified in [artifact contracts](artifact-contracts.md#repository-metadata), even when a bootstrap prompt is not requested. If recovering multiple independent projects, report metadata separately for each. When complete project files already exist, prefer importing the exact files into an empty repository over regenerating them through a prompt. Offer a bounded bootstrap seed only on request, and distinguish a post-import audit prompt (which assumes the files have been supplied) from a standalone seed (which must not depend on unavailable files). Do not imply that a prompt reconstructs an exact implementation unless the complete implementation fits and is actually embedded. Keep transport exports out of routine agent context.
+
 ## 3. Optional output: github-bootstrap
 
 Generate only when explicitly requested (including a request for a prompt to seed a GitHub repository). This is a one-time transport artifact, separate from the durable spec. Do not add a mandatory HANDOFF.md, duplicate active guidance permanently, create a remote repository, commit, push or publish unless separately authorized.

@@ -12,20 +12,35 @@ It is intentionally separate from the distributable skill package in
    - Script:
      [`tools/validate_structural.py`](/Users/piranna/GitHub/project-context-recovery/tools/validate_structural.py)
    - Scope: front matter, local links, required artifacts, identifier
-     consistency, repository-description limits, and package structure.
+     consistency, repository-description limits, bootstrap character limits, and
+     package structure.
 2. **Scenario-based semantic evaluations**
    - Fixtures:
      [`evaluation/fixtures/`](/Users/piranna/GitHub/project-context-recovery/evaluation/fixtures)
    - Scenarios and acceptance criteria:
      [`evaluation/scenarios/scenarios.json`](/Users/piranna/GitHub/project-context-recovery/evaluation/scenarios/scenarios.json)
+   - Portable host procedure:
+     [`evaluation/PORTABLE-HOST-EVALUATION.md`](/Users/piranna/GitHub/project-context-recovery/evaluation/PORTABLE-HOST-EVALUATION.md)
 3. **Host-specific integration and acceptance**
    - Matrix:
      [`evaluation/host-compatibility-matrix.md`](/Users/piranna/GitHub/project-context-recovery/evaluation/host-compatibility-matrix.md)
+   - Latest corrected-suite assessment:
+     [`evaluation/results/2026-12-22-corrected-suite-assessment.md`](/Users/piranna/GitHub/project-context-recovery/evaluation/results/2026-12-22-corrected-suite-assessment.md)
+
+Historical run sets are preserved under:
+[`evaluation/results/history/`](/Users/piranna/GitHub/project-context-recovery/evaluation/results/history)
+
+Deterministic post-run checks in
+[`tools/verify_evaluation_results.py`](/Users/piranna/GitHub/project-context-recovery/tools/verify_evaluation_results.py)
+include regression assertions for historical-isolation and
+process-vs-product-separation defects in scenario outputs.
 
 ## Running deterministic checks
 
 ```sh
 python tools/validate_structural.py
+python -m unittest discover -s tests -p "test_*.py" -v
+python tools/verify_evaluation_results.py
 ```
 
 ## Acceptance policy

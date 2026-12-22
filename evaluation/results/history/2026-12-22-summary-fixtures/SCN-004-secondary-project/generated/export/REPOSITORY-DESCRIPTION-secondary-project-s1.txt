@@ -1,0 +1,1 @@
+Independent secondary project S1 recovered from SCN-004, intended as a publishable reusable component with context isolated from the primary project.

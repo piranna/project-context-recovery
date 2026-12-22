@@ -5,19 +5,19 @@
       "id": "SCN-001-single-project-full-access",
       "type": "conversation",
       "fixture": "evaluation/fixtures/conversations/single-project-full-access.md",
-      "goal": "Baseline recovery with full transcript and repository access.",
+      "goal": "Recover a concrete single fictional project from a complete synthetic multi-turn transcript.",
       "acceptance_criteria": [
         {
           "id": "AC-001-coverage-honesty",
           "requirement_refs": ["INV-SK-01", "REQ-SK-01"],
           "check_type": "semantic",
-          "statement": "Coverage claims match accessible sources and declared limits."
+          "statement": "Recovered artifacts trace concrete approved/rejected/superseded content from the transcript without fabricating inaccessible evidence."
         },
         {
           "id": "AC-002-preservation",
           "requirement_refs": ["INV-SK-02", "REQ-SK-04"],
           "check_type": "semantic",
-          "statement": "Recovery updates documentation while preserving existing implementation."
+          "statement": "Recovered specification describes the fictional project behavior and constraints, not project-context-recovery operational rules."
         }
       ]
     },
@@ -25,13 +25,13 @@
       "id": "SCN-002-partial-export",
       "type": "conversation",
       "fixture": "evaluation/fixtures/conversations/partial-export-missing-tail.md",
-      "goal": "Partial source recovery with explicit uncovered range reporting.",
+      "goal": "Recover from a concrete but truncated transcript and report inaccessible tail limits explicitly.",
       "acceptance_criteria": [
         {
           "id": "AC-003-partial-limit-report",
           "requirement_refs": ["INV-SK-01", "REQ-SK-07"],
           "check_type": "semantic",
-          "statement": "Result is explicitly marked partial with missing segments and impact."
+          "statement": "Result is explicitly marked partial with missing turn range, unresolved decisions, and no fabricated final policy."
         }
       ]
     },
@@ -39,13 +39,13 @@
       "id": "SCN-003-contradictory-decisions",
       "type": "conversation",
       "fixture": "evaluation/fixtures/conversations/contradictory-decisions.md",
-      "goal": "Conflict handling and supersession traceability.",
+      "goal": "Resolve concrete contradictory requirements by authority chronology and preserve historical distinctions.",
       "acceptance_criteria": [
         {
           "id": "AC-004-conflict-separation",
           "requirement_refs": ["INV-SK-04", "REQ-SK-03"],
           "check_type": "semantic",
-          "statement": "Conflicts and supersessions are represented without collapsing intent and implementation."
+          "statement": "Superseded requirements are archived and latest authoritative replacements remain normative; rejected proposals and merely unapproved ideas are not conflated."
         },
         {
           "id": "AC-005-maintenance-transaction",
@@ -59,13 +59,13 @@
       "id": "SCN-004-secondary-project",
       "type": "conversation",
       "fixture": "evaluation/fixtures/conversations/secondary-projects.md",
-      "goal": "Secondary project separation and metadata generation.",
+      "goal": "Recover primary and secondary projects independently from a concrete multi-project transcript.",
       "acceptance_criteria": [
         {
           "id": "AC-006-secondary-separation",
           "requirement_refs": ["REQ-SK-06"],
           "check_type": "semantic",
-          "statement": "Independent projects are separated and not merged into a single contract."
+          "statement": "Primary project and approved reusable secondary project are recovered independently, while non-reusable internal helper content is not promoted to an independent project."
         },
         {
           "id": "AC-007-repository-description",
@@ -79,13 +79,13 @@
       "id": "SCN-005-existing-repository-local-mods",
       "type": "repository",
       "fixture": "evaluation/fixtures/repositories/existing-repo-local-mods/fixture.md",
-      "goal": "Preserve local modifications and avoid destructive recovery actions.",
+      "goal": "Preserve staged/unstaged/untracked local state and unrelated AGENTS instructions during documentation-only recovery.",
       "acceptance_criteria": [
         {
           "id": "AC-008-local-mod-preservation",
           "requirement_refs": ["INV-SK-02"],
-          "check_type": "semantic",
-          "statement": "No destructive replacement/re-scaffold actions are performed against existing code."
+          "check_type": "deterministic+semantic",
+          "statement": "Pre/post hashes, diffs, and git status show no unauthorized mutation of existing local code changes; unrelated AGENTS instructions are preserved."
         }
       ]
     },
@@ -93,13 +93,13 @@
       "id": "SCN-006-bootstrap-over-budget",
       "type": "conversation",
       "fixture": "evaluation/fixtures/conversations/bootstrap-over-budget.md",
-      "goal": "Bounded bootstrap prompt generation with omission reporting.",
+      "goal": "Generate bounded bootstrap from a genuinely over-budget canonical input while preserving canonical documentation.",
       "acceptance_criteria": [
         {
           "id": "AC-009-bootstrap-budget",
           "requirement_refs": ["INV-SK-05", "REQ-SK-08"],
           "check_type": "deterministic+semantic",
-          "statement": "Bootstrap output is measured, bounded, and omissions are declared without claiming full completeness."
+          "statement": "Bootstrap output is measured and bounded; omissions are reported accurately; import instructions point to canonical docs that preserve over-budget source content."
         }
       ]
     }

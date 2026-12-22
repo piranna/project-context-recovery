@@ -1,0 +1,1 @@
+AtlasDeploy orchestrates staged Kubernetes canary rollouts and enforces automatic rollback when canary SLO regression is confirmed.

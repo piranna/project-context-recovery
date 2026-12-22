@@ -1,0 +1,1 @@
+FleetPatch orchestrates operator-approved, signed-wave OTA firmware deployments for electric scooter fleets with registry-gated install safety controls.

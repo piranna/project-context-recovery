@@ -1,0 +1,6 @@
+file: GITHUB-BOOTSTRAP.txt
+limit: 30000
+code_points: 2925
+utf16_units: 2925
+max_count: 2925
+status: PASS

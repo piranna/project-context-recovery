@@ -1,0 +1,1 @@
+Recovers and maintains authoritative project context by preserving decision chronology, archiving superseded clauses, and separating current approved rules from conflicting non-approved proposals.

@@ -1,0 +1,1 @@
+HarborLedger recovery/evaluation package for preserving oversized canonical specs while producing a bounded, transparent GitHub bootstrap seed with deterministic length evidence.

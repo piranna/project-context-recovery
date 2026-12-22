@@ -1,0 +1,1 @@
+B2B invoice ingestion and reconciliation workflow that extracts invoice data from emailed PDFs with OCR, queues normalized events, and enforces guarded approval checks.

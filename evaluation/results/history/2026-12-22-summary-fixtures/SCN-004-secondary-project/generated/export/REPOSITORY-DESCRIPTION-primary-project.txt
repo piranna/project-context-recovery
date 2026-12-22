@@ -1,0 +1,1 @@
+Primary project recovered from SCN-004 with explicit separation from secondary contexts and documentation boundaries for reusable vs internal components.

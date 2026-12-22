@@ -1,0 +1,1 @@
+Recovery package for a project with an incomplete conversation export, preserving only evidence-backed conclusions and explicit coverage gaps.

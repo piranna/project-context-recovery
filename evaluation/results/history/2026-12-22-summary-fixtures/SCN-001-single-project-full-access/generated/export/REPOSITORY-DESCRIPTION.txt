@@ -1,0 +1,1 @@
+Minimal evidence-only recovery package for a single-project full-access scenario, preserving documented idea/decision polarity and explicitly reporting missing transcript-level implementation detail.

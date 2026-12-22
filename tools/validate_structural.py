@@ -7,13 +7,12 @@ calling external services.
 
 from __future__ import annotations
 
+import argparse
+import json
 import re
 import sys
-import json
 from pathlib import Path
 
-
-ROOT = Path(__file__).resolve().parents[1]
 
 REQUIRED_FILES = [
     "README.md",
@@ -52,14 +51,14 @@ def fail(errors: list[str], msg: str) -> None:
     errors.append(msg)
 
 
-def check_required_files(errors: list[str]) -> None:
+def check_required_files(root: Path, errors: list[str]) -> None:
     for rel in REQUIRED_FILES:
-        if not (ROOT / rel).exists():
+        if not (root / rel).exists():
             fail(errors, f"Missing required file: {rel}")
 
 
-def check_front_matter(errors: list[str]) -> None:
-    path = ROOT / "skill/SKILL.md"
+def check_front_matter(root: Path, errors: list[str]) -> None:
+    path = root / "skill/SKILL.md"
     text = read(path)
     if not text.startswith("---\n"):
         fail(errors, "skill/SKILL.md missing YAML front matter start")
@@ -86,8 +85,8 @@ def check_front_matter(errors: list[str]) -> None:
         fail(errors, "skill/SKILL.md front matter version is missing or not semver x.y.z")
 
 
-def check_local_links(errors: list[str]) -> None:
-    markdown_files = sorted(ROOT.rglob("*.md"))
+def check_local_links(root: Path, errors: list[str]) -> None:
+    markdown_files = sorted(root.rglob("*.md"))
     for md in markdown_files:
         if ".git" in md.parts:
             continue
@@ -103,7 +102,7 @@ def check_local_links(errors: list[str]) -> None:
                 continue
             resolved = (md.parent / link_path).resolve()
             if not resolved.exists():
-                rel = md.relative_to(ROOT).as_posix()
+                rel = md.relative_to(root).as_posix()
                 fail(errors, f"Broken local link in {rel}: {target}")
 
 
@@ -111,10 +110,10 @@ def unique(values: list[str]) -> bool:
     return len(values) == len(set(values))
 
 
-def check_identifier_consistency(errors: list[str]) -> None:
-    spec = read(ROOT / "docs/spec/SPECIFICATION.md")
-    implementation = read(ROOT / "docs/spec/IMPLEMENTATION.md")
-    decisions = read(ROOT / "docs/history/DECISIONS.md")
+def check_identifier_consistency(root: Path, errors: list[str]) -> None:
+    spec = read(root / "docs/spec/SPECIFICATION.md")
+    implementation = read(root / "docs/spec/IMPLEMENTATION.md")
+    decisions = read(root / "docs/history/DECISIONS.md")
 
     inv_ids = INV_RE.findall(spec)
     req_ids = REQ_RE.findall(spec)
@@ -142,11 +141,11 @@ def check_identifier_consistency(errors: list[str]) -> None:
             )
 
 
-def check_scenarios(errors: list[str]) -> None:
-    spec_text = read(ROOT / "docs/spec/SPECIFICATION.md")
+def check_scenarios(root: Path, errors: list[str]) -> None:
+    spec_text = read(root / "docs/spec/SPECIFICATION.md")
     valid_refs = set(INV_RE.findall(spec_text) + REQ_RE.findall(spec_text))
 
-    scenarios_path = ROOT / "evaluation/scenarios/scenarios.json"
+    scenarios_path = root / "evaluation/scenarios/scenarios.json"
     try:
         data = json.loads(read(scenarios_path))
     except Exception as exc:  # noqa: BLE001
@@ -171,8 +170,31 @@ def check_scenarios(errors: list[str]) -> None:
         fixture = scenario.get("fixture")
         if not fixture or not isinstance(fixture, str):
             fail(errors, f"{sid}: missing fixture path")
-        elif not (ROOT / fixture).exists():
+        elif not (root / fixture).exists():
             fail(errors, f"{sid}: fixture path does not exist: {fixture}")
+        elif scenario.get("type") == "conversation":
+            fixture_text = read(root / fixture)
+            turn_count = fixture_text.count("**Turn")
+            if turn_count < 3:
+                fail(
+                    errors,
+                    f"{sid}: conversation fixture must contain at least 3 explicit turns (found {turn_count})",
+                )
+            if "acceptance_criteria" in fixture_text or re.search(r"\bAC-\d", fixture_text):
+                fail(
+                    errors,
+                    f"{sid}: conversation fixture appears to leak acceptance-criteria identifiers",
+                )
+
+            if sid == "SCN-002-partial-export":
+                if "inaccessible" not in fixture_text.lower() and "truncat" not in fixture_text.lower():
+                    fail(errors, f"{sid}: fixture must explicitly describe inaccessible/truncated segments")
+
+            if sid == "SCN-006-bootstrap-over-budget":
+                if len(fixture_text) <= 30000:
+                    fail(errors, f"{sid}: fixture must exceed 30000 characters to exercise bootstrap budget")
+                if fixture_text.count("REQ-HL-") < 100:
+                    fail(errors, f"{sid}: fixture must include substantial canonical requirement content")
 
         criteria = scenario.get("acceptance_criteria", [])
         if not isinstance(criteria, list) or not criteria:
@@ -194,8 +216,8 @@ def check_scenarios(errors: list[str]) -> None:
                         errors, f"{sid}: criterion {cid} references unknown contract id {ref}")
 
 
-def check_package_structure(errors: list[str]) -> None:
-    skill_dir = ROOT / "skill"
+def check_package_structure(root: Path, errors: list[str]) -> None:
+    skill_dir = root / "skill"
     if not skill_dir.exists():
         fail(errors, "Missing skill/ directory")
         return
@@ -219,34 +241,53 @@ def check_package_structure(errors: list[str]) -> None:
             fail(errors, f"skill/references missing file: {ref}")
 
 
-def check_repository_descriptions(errors: list[str]) -> None:
-    files = sorted(ROOT.rglob("REPOSITORY-DESCRIPTION.txt"))
+def check_repository_descriptions(root: Path, errors: list[str]) -> None:
+    files = sorted(root.rglob("REPOSITORY-DESCRIPTION.txt"))
     for path in files:
         text = read(path).strip("\n")
         lines = [line for line in text.splitlines() if line.strip()]
         if len(lines) != 1:
             fail(
                 errors,
-                f"{path.relative_to(ROOT).as_posix()} must contain exactly one non-empty line",
+                f"{path.relative_to(root).as_posix()} must contain exactly one non-empty line",
             )
             continue
         line = lines[0]
         if len(line) > 350:
             fail(
                 errors,
-                f"{path.relative_to(ROOT).as_posix()} exceeds 350 code points ({len(line)})",
+                f"{path.relative_to(root).as_posix()} exceeds 350 code points ({len(line)})",
             )
         units = utf16_units(line)
         if units > 350:
             fail(
                 errors,
-                f"{path.relative_to(ROOT).as_posix()} exceeds 350 UTF-16 units ({units})",
+                f"{path.relative_to(root).as_posix()} exceeds 350 UTF-16 units ({units})",
             )
 
 
-def main() -> int:
+def check_bootstrap_files(root: Path, errors: list[str], limit: int) -> None:
+    files = sorted(root.rglob("GITHUB-BOOTSTRAP.txt"))
+    for path in files:
+        text = read(path)
+        code_points = len(text)
+        units = utf16_units(text)
+        if code_points > limit:
+            fail(
+                errors,
+                f"{path.relative_to(root).as_posix()} exceeds bootstrap code-point limit {limit} ({code_points})",
+            )
+        if units > limit:
+            fail(
+                errors,
+                f"{path.relative_to(root).as_posix()} exceeds bootstrap UTF-16 limit {limit} ({units})",
+            )
+
+
+def run_checks(root: Path, bootstrap_limit: int = 30000) -> tuple[list[tuple[str, list[str]]], list[str]]:
     errors: list[str] = []
-    checks = [
+    check_results: list[tuple[str, list[str]]] = []
+    checks: list[tuple[str, callable]] = [
         ("required-files", check_required_files),
         ("front-matter", check_front_matter),
         ("local-links", check_local_links),
@@ -255,11 +296,38 @@ def main() -> int:
         ("package-structure", check_package_structure),
         ("repository-description-limits", check_repository_descriptions),
     ]
-
-    print("Running deterministic structural checks:")
     for name, fn in checks:
+        before = len(errors)
+        fn(root, errors)
+        check_results.append((name, errors[before:]))
+    before = len(errors)
+    check_bootstrap_files(root, errors, bootstrap_limit)
+    check_results.append(("bootstrap-character-limits", errors[before:]))
+    return check_results, errors
+
+
+def main() -> int:
+    parser = argparse.ArgumentParser(description="Run deterministic structural validation checks.")
+    parser.add_argument(
+        "--root",
+        default=str(Path(__file__).resolve().parents[1]),
+        help="Repository root to validate",
+    )
+    parser.add_argument(
+        "--bootstrap-limit",
+        type=int,
+        default=30000,
+        help="Maximum allowed code points and UTF-16 units for GITHUB-BOOTSTRAP.txt files",
+    )
+    args = parser.parse_args()
+    root = Path(args.root).resolve()
+    if not root.exists():
+        print(f"Root does not exist: {root}")
+        return 2
+    print("Running deterministic structural checks:")
+    check_results, errors = run_checks(root=root, bootstrap_limit=args.bootstrap_limit)
+    for name, _ in check_results:
         print(f"- {name}")
-        fn(errors)
 
     if errors:
         print("\nFAIL")

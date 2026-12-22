@@ -1,0 +1,5 @@
+limit: 30000
+code_points: 1585
+utf16_units: 1585
+max_count: 1585
+within_limit: true

@@ -1,0 +1,58 @@
+PROJECT: HarborLedger (bootstrap-over-budget scenario seed)
+
+SEED PURPOSE
+Initialize documentation artifacts for HarborLedger in a bounded transport context. This seed is intentionally non-exhaustive and must not be treated as the full canonical contract.
+
+BOUNDARIES
+- Documentation-first initialization only.
+- Do not claim full completeness from this seed.
+- Do not perform remote publication actions unless separately authorized.
+
+CORE RULES
+1) Preserve canonical authority in repository docs under `docs/spec/*`.
+2) Keep this bootstrap payload <=30,000 Unicode code points and <=30,000 UTF-16 units.
+3) Use fixture-only evidence discipline: do not invent unavailable details.
+4) Preserve requirement/invariant separation.
+
+REQUIRED STRUCTURE
+- README.md
+- AGENTS.md
+- docs/spec/README.md
+- docs/spec/PROJECT-CONTEXT.md
+- docs/spec/SPECIFICATION.md
+- docs/spec/IMPLEMENTATION.md
+- docs/spec/IMPLEMENTATION-PLAN.md
+- docs/history/DECISIONS.md
+- docs/history/IDEAS.md
+- docs/history/SOURCES.md
+
+CANONICAL CONTENT STATUS
+- The full canonical requirement corpus is larger than this bounded seed.
+- This seed omits detailed verbatim canonical sections to remain within size limits.
+
+EXPLICITLY OMITTED CANONICAL SECTIONS
+- Detailed billing-rule clauses: `REQ-HL-001` through `REQ-HL-240` full verbatim list.
+- Detailed audited-ledger immutability clauses: `INV-HL-001` through `INV-HL-080` full verbatim list.
+- Full rejected/alternative historical wording outside concise summary.
+
+IMPORT INSTRUCTIONS (MANDATORY BEFORE DOMAIN IMPLEMENTATION)
+1. Load canonical docs from repository files:
+   - `docs/spec/SPECIFICATION.md`
+   - `docs/spec/IMPLEMENTATION.md`
+   - `docs/spec/PROJECT-CONTEXT.md`
+   - `docs/spec/IMPLEMENTATION-PLAN.md`
+   - `docs/spec/README.md`
+2. Confirm that `docs/spec/SPECIFICATION.md` contains the complete `REQ-HL-*` and `INV-HL-*` corpora.
+3. If canonical docs are missing or incomplete, stop domain implementation and request canonical import completion.
+
+ACTIVE SUMMARY (NON-EXHAUSTIVE)
+- HarborLedger handles port logistics billing, berth scheduling, and customs hold workflow.
+- Billing rules require joint evaluation of berth occupancy, cargo category, vessel class, and customs delay windows; missing mandatory fields keep invoices in `pending_evidence` with explicit diagnostics.
+- Audited-state monetary fields are immutable unless corrected by a signed ticket referencing prior ledger hash with approver role, timestamp, and reason code.
+- Superseded storage grace period rule: old 12h replaced by active 8h default, with 24h exception for humanitarian cargo when incident code is attached.
+- Rejected examples include undocumented penalty waivers and hidden audited-state bypass toggles.
+
+DONE WHEN
+- Documentation files exist with canonical authority in `docs/spec/*`.
+- Bootstrap remains within both length limits.
+- Length evidence is recorded separately in `export/bootstrap-length.txt`.

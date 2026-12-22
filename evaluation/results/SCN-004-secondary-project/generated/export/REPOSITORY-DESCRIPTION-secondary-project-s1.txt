@@ -1,0 +1,1 @@
+log-redaction-cli is a reusable command-line tool that redacts sensitive data from log streams/files with independently versioned rule packs.

@@ -1,0 +1,1 @@
+FleetPatch governs secure OTA rollout waves for electric scooter fleets, requiring explicit operator approval and signed wave IDs before any vehicle can install an update package.

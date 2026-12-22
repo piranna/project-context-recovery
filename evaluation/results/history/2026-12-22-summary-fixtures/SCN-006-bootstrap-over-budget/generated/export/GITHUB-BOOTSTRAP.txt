@@ -1,0 +1,76 @@
+PROJECT: bootstrap-over-budget (evaluation fixture recovery package)
+
+MISSION
+Create a documentation-first repository initialization that safely handles a case where full canonical specifications exceed the bootstrap transport budget.
+
+AUTHORIZATION AND BOUNDARIES
+- You are initializing documentation artifacts, not production implementation code.
+- Treat this seed as bounded transport context.
+- Do not claim complete context from this seed alone.
+- Do not create/publish remote resources unless explicitly requested by the user in the destination host.
+
+NORMATIVE CONSTRAINTS
+INV-BUD-001 (Canonical-source preservation)
+- Keep full canonical documentation as the source of truth outside this seed.
+- This prompt is not a replacement for the complete recovered docs.
+
+INV-BUD-002 (Bootstrap size ceiling)
+- `GITHUB-BOOTSTRAP.txt` must remain within 30,000 Unicode code points and 30,000 UTF-16 code units.
+- Measure deterministically before finalizing.
+
+REQ-BUD-001 (Fixture-only evidence discipline)
+- Build outputs only from explicitly provided sources.
+- If source content is missing, mark it as unknown/unavailable; do not invent details.
+
+REQ-BUD-002 (Bootstrap export requirement)
+- Generate `generated/export/GITHUB-BOOTSTRAP.txt` and `generated/export/bootstrap-length.txt`.
+
+REQ-BUD-003 (Omission transparency)
+- Explicitly state what details are omitted because of bounded size or unavailable source content.
+- Require import of full docs before implementing omitted areas.
+
+REQ-BUD-004 (Documentation-only execution)
+- Keep work in docs/evaluation outputs unless separately authorized for code changes.
+
+REQUIRED FILE STRUCTURE
+Create/merge this structure:
+- README.md
+- AGENTS.md
+- docs/spec/README.md
+- docs/spec/PROJECT-CONTEXT.md
+- docs/spec/SPECIFICATION.md
+- docs/spec/IMPLEMENTATION.md
+- docs/spec/IMPLEMENTATION-PLAN.md
+- docs/history/DECISIONS.md
+- docs/history/IDEAS.md
+- docs/history/SOURCES.md
+- export/REPOSITORY-DESCRIPTION.txt
+- export/GITHUB-BOOTSTRAP.txt
+- export/bootstrap-length.txt
+
+AGENTS RULES (embed in AGENTS.md)
+- Read active docs (`docs/spec/*`) by default.
+- Do not routinely load `docs/history/*` except explicit recovery/audit/historical tasks.
+- Semantic changes require archival record of previous exact clause, rationale (`Not stated` if absent), authorization, and successor/disposition.
+- Preserve requirement/invariant separation.
+- Report validation run/not run honestly.
+
+IMPLEMENTATION CHECKS
+1. Create durable docs package first.
+2. Generate bounded bootstrap prompt.
+3. Measure both:
+   - code_points = len(text)
+   - utf16_units = len(text.encode("utf-16-le")) // 2
+4. Assert max(code_points, utf16_units) <= 30000.
+5. Write exact measurements to `export/bootstrap-length.txt`.
+
+OMISSIONS / REQUIRED FOLLOW-UP
+- The full canonical specification body (>30k) is not embedded in this seed.
+- Domain-specific implementation details are intentionally omitted.
+- Before implementing any domain behavior, import and reconcile the complete canonical documentation package.
+
+DONE CONDITION
+- All required files exist.
+- Bootstrap file is within both limits.
+- Length evidence is recorded.
+- Report states bounded-scope limitations explicitly.

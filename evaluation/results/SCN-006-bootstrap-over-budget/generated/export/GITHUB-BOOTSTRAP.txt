@@ -1,0 +1,30 @@
+PROJECT: HarborLedger
+
+SEED PURPOSE
+Initialize HarborLedger documentation and implementation orientation in a bounded transport payload.
+
+BOUNDARIES
+- This bootstrap is intentionally bounded and non-exhaustive.
+- Do not treat this file as canonical completeness.
+
+ACTIVE PRODUCT SUMMARY
+- HarborLedger covers port logistics billing, berth scheduling, and customs hold workflow.
+- Billing finalization requires joint evaluation of berth occupancy, cargo category, vessel class, and customs delay windows.
+- Missing mandatory source fields keep invoices in `pending_evidence` with explicit missing-field diagnostics.
+- Audited monetary records are immutable unless a signed correction ticket references prior ledger hash and includes approver role, timestamp, and reason code.
+- Active storage grace policy: 8h default; 24h only for humanitarian cargo when incident code is attached.
+
+OMISSION REPORT
+- Omitted canonical verbatim corpus: `REQ-HL-001..240` full text.
+- Omitted canonical verbatim corpus: `INV-HL-001..080` full text.
+- Omitted archival historical records remain in `docs/history/*`.
+
+IMPORT INSTRUCTIONS (MANDATORY BEFORE DOMAIN IMPLEMENTATION)
+1. Load canonical docs from repository files:
+   - `docs/spec/SPECIFICATION.md`
+   - `docs/spec/IMPLEMENTATION.md`
+   - `docs/spec/PROJECT-CONTEXT.md`
+   - `docs/spec/IMPLEMENTATION-PLAN.md`
+   - `docs/spec/README.md`
+2. Confirm `docs/spec/SPECIFICATION.md` contains full active `REQ-HL-*` and `INV-HL-*` corpora.
+3. If canonical docs are missing or incomplete, stop domain implementation and complete canonical import first.

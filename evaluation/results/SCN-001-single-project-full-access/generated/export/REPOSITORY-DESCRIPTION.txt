@@ -1,0 +1,1 @@
+TrailNotes is an offline-first hiking journal platform with signed device-to-cloud sync and private-by-default trip records.

@@ -172,10 +172,16 @@ skill package:
 
 - Deterministic checks:
   [tools/validate_structural.py](tools/validate_structural.py)
+- Deterministic evaluation-result checks:
+  [tools/verify_evaluation_results.py](tools/verify_evaluation_results.py)
 - Scenario fixtures and semantic criteria:
   [evaluation/scenarios/scenarios.json](evaluation/scenarios/scenarios.json)
+- Portable host evaluation procedure:
+  [evaluation/PORTABLE-HOST-EVALUATION.md](evaluation/PORTABLE-HOST-EVALUATION.md)
 - Host compatibility matrix:
   [evaluation/host-compatibility-matrix.md](evaluation/host-compatibility-matrix.md)
+- Corrected semantic-suite assessment:
+  [evaluation/results/2026-12-22-corrected-suite-assessment.md](evaluation/results/2026-12-22-corrected-suite-assessment.md)
 - Skill provenance index: [docs/history/SOURCES.md](docs/history/SOURCES.md)
 
 ## Project documentation in this repository

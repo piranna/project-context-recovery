@@ -12,29 +12,20 @@ code. It can also generate a bounded GitHub repository initialization prompt.
 
 ## Install
 
-The distributable skill lives in [`skill/`](skill/README.md). Copy that
-directory, including all references, into a skill discovery directory under the
-name `project-context-recovery`.
+The authoritative installation and host-compatibility instructions are in
+[skill/README.md](skill/README.md).
 
-For a fresh installation in a compatible local agent:
+Repository checkout vs distributable package:
 
-```sh
-mkdir -p ~/.agents/skills
-# Only run the copy if the target does not already exist.
-cp -R skill ~/.agents/skills/project-context-recovery
-```
+- This repository stores the distributable skill under
+  [`skill/`](skill/README.md).
+- Install by copying that directory as `project-context-recovery` into a skill
+  discovery location.
+- Do not install from repository root unless you intentionally created a package
+  whose top level is already the skill directory.
 
-For updates, inspect and merge or replace your previous installation
-deliberately. See the [skill usage guide](skill/README.md) for other
-host-specific locations and source transfer.
-
-The skill requires access to the actual conversation or an exported transcript
-to recover it exhaustively. An agent in an IDE does not automatically gain
-access to conversations from another chat service. Provide that export
-explicitly if needed. If the chat host supports file uploads but not skill
-discovery, attach `skill/SKILL.md` and all files in `skill/references/` and ask
-the assistant to follow them. This is a manual use of the instructions, not an
-installed skill in that host.
+For source transfer and execution environments, see
+[skill/references/execution-and-bootstrap.md](skill/references/execution-and-bootstrap.md).
 
 ## Where to run it and how to identify a conversation
 
@@ -53,15 +44,6 @@ See the host's documentation for cloud-agent access and additional locations. A
 URL, title or chat ID can be used as a locator only if the host can actually
 retrieve it. An export or attachment is the most portable input. Do not publish
 a private conversation just to transfer it.
-
-For a personal installation shared by compatible local agents, extract the ZIP,
-then:
-
-```sh
-mkdir -p ~/.agents/skills
-# Inspect or back up an existing installation before replacing it.
-cp -R project-context-recovery ~/.agents/skills/
-```
 
 **Two-stage recovery:** produce full documentation in the source chat, extract
 to a staging directory, and ask Codex or Copilot to reconcile it with the
@@ -182,6 +164,19 @@ the project's documentation language or the user's preference. No
 project-specific content is embedded, and no shell tools are pre-approved. The
 skill is procedural rather than a deterministic parser; output quality and
 source coverage depend on the host's available context and tools.
+
+## Verification infrastructure
+
+Implementation verification assets are maintained outside the distributable
+skill package:
+
+- Deterministic checks:
+  [tools/validate_structural.py](tools/validate_structural.py)
+- Scenario fixtures and semantic criteria:
+  [evaluation/scenarios/scenarios.json](evaluation/scenarios/scenarios.json)
+- Host compatibility matrix:
+  [evaluation/host-compatibility-matrix.md](evaluation/host-compatibility-matrix.md)
+- Skill provenance index: [docs/history/SOURCES.md](docs/history/SOURCES.md)
 
 ## Project documentation in this repository
 

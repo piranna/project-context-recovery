@@ -6,13 +6,31 @@ including the ideas that never made it into the final design.
 
 ## Install
 
-Copy the entire `project-context-recovery/` directory, not only `SKILL.md`, into
-a skills directory recognized by your agent. For GitHub Copilot, documented
-project-level locations include `.github/skills/` and `.agents/skills/`; a
-personal installation can use `~/.copilot/skills/` or `~/.agents/skills/`.
+Use this file as the authoritative installation guide.
 
-For a personal Copilot installation, after extracting the archive in the current
-directory:
+Install the complete skill package (this directory), not only `SKILL.md`. For
+GitHub Copilot, documented project-level locations include `.github/skills/` and
+`.agents/skills/`; a personal installation can use `~/.copilot/skills/` or
+`~/.agents/skills/`.
+
+Two common installation sources:
+
+- **Distributable package source:** a directory already named
+  `project-context-recovery/` containing `SKILL.md` and `references/`.
+- **Repository checkout source:** this repository stores the package in
+  `skill/`; copy that directory to the destination under the name
+  `project-context-recovery`.
+
+For a personal installation from this repository checkout:
+
+```sh
+mkdir -p ~/.agents/skills
+# Only run the copy if the target does not already exist.
+cp -R skill ~/.agents/skills/project-context-recovery
+```
+
+For a personal Copilot installation from a distributable package extracted in
+the current directory:
 
 ```sh
 mkdir -p ~/.copilot/skills
@@ -176,8 +194,8 @@ source coverage depend on the host's available context and tools.
 
 ## Format references
 
-- Agent Skills specification: https://agentskills.io/specification
-- OpenAI Codex documentation: https://developers.openai.com/api/reference/cli
+- Agent Skills specification: <https://agentskills.io/specification>
+- OpenAI Codex documentation: <https://developers.openai.com/api/reference/cli>
 - GitHub repository initialization documentation:
   <https://docs.github.com/en/repositories/creating-and-managing-repositories/creating-a-new-repository>
 - GitHub Copilot installation documentation:

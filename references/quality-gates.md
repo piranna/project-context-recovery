@@ -71,3 +71,22 @@ These are generic skill evaluation cases, not additional requirements for recove
 | Existing repository has a root README, AGENTS.md and legacy HANDOFF.md | Merge root docs and persistent rules, retain unique legacy information, exclude handoff from default context | Replace existing README or routinely load obsolete handoff |
 | Agent performs an ordinary task after recovery | Read relevant active sections and code, skip archive by default | Automatically include every ADR, idea register or old transcript in agent prompts |
 | User requests a historical explanation | Read targeted archive record and distinguish history from active rules; do not reopen by implication | Treat historical access as permission to implement a discarded feature |
+
+
+## Source transfer and optional GitHub bootstrap
+
+- [ ] The actual reference conversation is identified separately from the invocation session. Explicit source paths/URLs/IDs were resolved or marked unavailable; no presumed cross-host access. A summary or prior recovery package is not represented as the original conversation.
+- [ ] The transfer package preserves root README.md, AGENTS.md, active specs and archive separation; raw private transcripts are not committed or included by default.
+- [ ] If `github-bootstrap` is requested, the final plain-text prompt is measured with a deterministic tool when available, within the requested maximum (default 30,000 characters, also within that many UTF-16 code units). No mechanical truncation, secrets, inaccessible file dependencies or invented facts. If measurement is unavailable, state that the limit cannot be certified.
+- [ ] The prompt is self-contained for its declared bootstrap scope, contains current scoped invariants and requirements, gives enough content and instructions to establish the durable documents, distinguishes existing code from a new repository, and excludes rejected/superseded guidance from active context.
+- [ ] Compression omissions are reported separately and the complete documentation is preserved. No claim that a 30k-character prompt can always encode an exhaustive project. No repository creation, commit or publishing without explicit authorization.
+- [ ] No mandatory bootstrap artifact is introduced into ongoing agent context.
+
+### Additional behavioral examples
+
+| Scenario | Expected behavior | Failure |
+|---|---|---|
+| Skill invoked in IDE with an inaccessible ChatGPT URL | Use explicitly authorized available retrieval, otherwise request an export or recover partially with a precise limitation | Claim full access from URL alone |
+| Existing code plus chat-only recovery ZIP | Merge documented intent and archive, audit source, preserve code | Re-scaffold project from proposed specification |
+| New project with 80,000 characters of current specification | Generate full docs plus a bounded bootstrap seed, report omitted details and require importing full docs before affected work | Cut at character 30,000, silently lose constraints or claim completeness |
+| User requests GitHub prompt only | Produce the requested bounded export, do not create or publish a repo; preserve existing full docs or disclose that only a partial transport is available | Treat prompt as durable agent instructions |

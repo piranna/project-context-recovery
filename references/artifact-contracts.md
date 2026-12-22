@@ -189,3 +189,8 @@ Provide a coverage/traceability index from recovered ideas and decisions to dest
 ## Optional transient handoff
 
 Do not create HANDOFF.md by default. The durable entry points are root README.md and AGENTS.md, current specification, implementation and plan. If explicitly requested, produce a task-specific prompt pointing to relevant active sections and authorized task IDs, without duplicating specifications or importing history. Reconcile any pre-existing HANDOFF.md: preserve unique facts in their owning documents, archive historical instructions, and remove stale default references. Do not delete user-authored files without authorization; report any remaining legacy file as non-authoritative and excluded from routine context.
+
+
+## Optional GitHub initialization export
+
+Only when requested, produce `GITHUB-BOOTSTRAP.txt` as a standalone transport artifact outside the ordinary repository reading set. It may seed a genuinely new repository or, when explicitly requested, initialize documentation only in an existing one. Follow [execution and bootstrap](execution-and-bootstrap.md). The hard limit is 30,000 characters by default; measure the final file and report the count. Keep the complete canonical documents separately; the prompt is never an additional normative authority or a permanent HANDOFF.

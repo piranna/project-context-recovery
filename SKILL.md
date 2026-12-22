@@ -1,8 +1,8 @@
 ---
 name: project-context-recovery
-description: Recover exhaustive project context from a conversation, long chat export, design discussion, existing documentation and repository. Extract architecture, requirements, UX, approved and rejected ideas, superseded decisions, implementation evidence, prototypes, research, blog/article ideas and open questions. Reconcile with existing files without rewriting working code. Create or incrementally update technology-neutral normative specifications, concrete implementation specifications, decision history, idea registers, source traceability, root README.md and durable AGENTS.md rules. Identify invariants separately and keep obsolete rules out of active agent context. Use for conversation-to-spec, project handover, architecture recovery, context migration, or preparing an existing project for a coding agent.
+description: Recover exhaustive project context from a conversation, long chat export, design discussion, existing documentation and repository. Extract architecture, requirements, UX, approved and rejected ideas, superseded decisions, implementation evidence, prototypes, research, blog/article ideas and open questions. Reconcile with existing files without rewriting working code. Create or incrementally update technology-neutral normative specifications, concrete implementation specifications, decision history, idea registers, source traceability, root README.md and durable AGENTS.md rules. Identify invariants separately and keep obsolete rules out of active agent context. Use for conversation-to-spec, project handover, architecture recovery, context migration, or preparing an existing project for a coding agent. Optionally generate a bounded GitHub repository initialization prompt.
 metadata:
-  version: "2.0.0"
+  version: "2.1.0"
 ---
 
 # Project context recovery
@@ -22,17 +22,17 @@ Recover the project's accumulated knowledge, not merely a summary of the latest 
 - Make documentation usable without the original chat or a proprietary citation interface. Use portable source identifiers and stable requirement, idea and decision IDs.
 - Follow the project's existing documentation language. Otherwise use the user's requested language, or the conversation language. Keep code identifiers, protocol names, quoted terminology and standard keywords in their original form where useful.
 
-Read [recovery protocol](references/recovery-protocol.md) for the full extraction and reconciliation procedure, [artifact contracts](references/artifact-contracts.md) for the required document contents, [maintenance protocol](references/maintenance-protocol.md) for ongoing change rules, and [quality gates](references/quality-gates.md) before declaring completion. These are part of this skill, not optional suggestions.
+Read [recovery protocol](references/recovery-protocol.md) for the full extraction and reconciliation procedure, [artifact contracts](references/artifact-contracts.md) for the required document contents, [maintenance protocol](references/maintenance-protocol.md) for ongoing change rules, and [quality gates](references/quality-gates.md) before declaring completion. For source transfer, repository reconciliation across agents, or an optional GitHub initialization prompt, read [execution and bootstrap](references/execution-and-bootstrap.md). These are part of this skill, not optional suggestions.
 
 ## Inputs and operating modes
 
 Infer the task parameters from the user's request, active conversation and workspace. Do not demand a form. Reuse parameters already given.
 
-- Source scope: current conversation by default, plus its explicitly referenced or attached material and relevant authorized project sources. Do not indiscriminately search unrelated private conversations or repositories.
+- Source scope: the explicitly named reference conversation(s), or the current project discussion if none is named, plus associated attachments and authorized sources. In an IDE the current agent session is not the previous design conversation. A local transcript path, attachment, explicit conversation reference or URL, or prior recovery directory can identify sources; resolve them with available authorized tools and verify actual coverage. A URL, title or ID alone does not establish access. Never silently substitute memory or a summary for a full transcript. Do not indiscriminately search unrelated private conversations or repositories.
 - Project scope: the project being discussed. Preserve related subprojects and distinguish separate projects if the conversation contains several.
 - Destination: the requested directory, otherwise the existing project's documentation/specification location if identifiable. For a repository with no established location, use the root `README.md` and `AGENTS.md`, `docs/spec/` for current documents and `docs/history/` for archival evidence. In a chat-only environment create a portable project directory with that layout in the available artifact workspace, without claiming it is a checkout. An explicitly requested documentation-only subdirectory does not itself become the repository root; respect write scope and report any root files that must be merged later.
 - Technology baseline: existing repository, project constraints, and explicitly selected technologies. If no selection is evidenced, leave the relevant implementation choices unresolved instead of pretending they have been decided.
-- Mode: initial recovery, incremental refresh, or handoff reconciliation. Infer refresh when suitable files already exist. A later coding-agent run may reconcile a chat-only recovery package with the repository.
+- Mode: initial recovery, incremental refresh, or repository reconciliation. Infer refresh when suitable files already exist. A later coding-agent run may reconcile a chat-only recovery package with the repository. Optional output: `github-bootstrap` (explicit request only), generating a standalone repository initialization prompt with a hard maximum of 30,000 characters, or a smaller user-specified limit. This is an additive export, not a substitute for the full documentation or an instruction to create a remote repository.
 
 When a required source is missing, use available retrieval tools or ask only for the essential missing input if no useful progress can be made. Otherwise produce the best partial result and identify exactly what could not be verified.
 
@@ -98,6 +98,8 @@ When updating existing files, read them first, preserve unrelated content and ma
 
 If the workspace supports file writes, create/update the documents there and verify that the exact paths exist. If it only supports artifact downloads, create the portable documentation directory and an archive. If it has no file-writing capability, provide the documents as clearly delimited text, state that they have not been saved, and do not claim completion on disk.
 
+If `github-bootstrap` is requested, generate the optional export after the full recovery and reconciliation; follow the [execution and bootstrap contract](references/execution-and-bootstrap.md), including exact length validation and honest coverage reporting. Never truncate a prompt mechanically or claim it contains the full recovered context if compression omitted detail. Do not create or publish a repository as part of this export.
+
 Run the checks in [quality gates](references/quality-gates.md). Compare the extraction ledger against the output, check traceability, references, ID uniqueness, contradictions, required behavior coverage and implementation evidence. Repair deficiencies before finalizing when possible.
 
 ### 7. Report completion
@@ -105,7 +107,7 @@ Run the checks in [quality gates](references/quality-gates.md). Compare the extr
 Provide a concise entry point rather than repeating the entire documentation set unless the user requests it in chat. Report:
 
 - Sources actually covered and limitations, including whether the full conversation and actual repository were available.
-- Destination and files created, reused, updated or left unchanged.
+- Destination and files created, reused, updated or left unchanged; whether it is an actual checkout or a portable documentation package. If requested, report the GitHub initialization prompt path, exact measured length, limit, omitted detail and any further inputs needed.
 - Important unresolved decisions, conflicts and validation gaps.
 - Whether source code was changed (normally no).
 - The next actionable development step and any incomplete maintenance transaction.

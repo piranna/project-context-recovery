@@ -17,6 +17,8 @@ For huge conversations, process chunks in order, keep an extraction ledger outsi
 
 Use semantic search afterward to cross-check topics and terms likely to have been missed. Revisit early hypotheses in light of later user corrections. Reopen exact relevant source ranges when a summary is insufficient. Read provided images or diagrams if available; describe only observable features and distinguish them from inferred implementation. Catalog existing assets with location, provenance, dimensions/format or licensing only when known. Do not embed private raw transcripts in repository documentation by default.
 
+Before recovery, distinguish the conversation in which the skill is invoked from the source conversation. Resolve explicit sources first. For transferred recovery bundles, inspect their source ledger, active documents and archive as recovery evidence; do not assume they contain the original transcript or label their coverage as independently verified. See [execution and bootstrap](execution-and-bootstrap.md) for portable transfer and access limitations. Do not ingest an entire account export if only one conversation is relevant.
+
 ## 2. Atomic extraction ledger
 
 Capture one entry per distinct feature, constraint, behavior, idea, decision or meaningful variant. Preserve the chronological sequence of each idea. Working fields:

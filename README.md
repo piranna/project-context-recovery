@@ -32,6 +32,39 @@ discovery, attach `SKILL.md` and all files in `references/` and ask the
 assistant to follow them. This is a manual use of the instructions, not an
 installed skill in that host.
 
+## Where to run it and how to identify a conversation
+
+**Chat-first:** run the skill in the conversation where the project was
+discussed, including relevant uploaded exports and later turns. If the skill is
+not installed there, attach the complete ZIP or provide the folder and ask the
+assistant to follow `SKILL.md` and its references. Request a portable
+documentation directory/ZIP. A chat-only run does not audit an inaccessible
+checkout.
+
+**Repository-first:** install the skill in your coding agent, open the
+repository, and provide the path to the exported discussion or recovery
+directory. Codex and Copilot support the shared personal location
+`~/.agents/skills/` and project location `.agents/skills/` on supported clients.
+See the host's documentation for cloud-agent access and additional locations. A
+URL, title or chat ID can be used as a locator only if the host can actually
+retrieve it. An export or attachment is the most portable input. Do not publish
+a private conversation just to transfer it.
+
+For a personal installation shared by compatible local agents, extract the ZIP,
+then:
+
+```sh
+mkdir -p ~/.agents/skills
+# Inspect or back up an existing installation before replacing it.
+cp -R project-context-recovery ~/.agents/skills/
+```
+
+**Two-stage recovery:** produce full documentation in the source chat, extract
+to a staging directory, and ask Codex or Copilot to reconcile it with the
+existing checkout. Do not unzip blindly over existing project files. Use the
+root `AGENTS.md` and active specs for subsequent everyday development; run the
+recovery skill again only when importing new knowledge or auditing.
+
 ## Example invocation
 
 > Execute the project-context-recovery skill on this entire conversation and its
@@ -48,6 +81,24 @@ Or, in a later coding-agent session:
 > Use project-context-recovery to reconcile the supplied recovery documentation
 > with this checkout. Preserve the existing implementation and document actual
 > gaps. Do not modify production code yet.
+
+## Optional GitHub initialization prompt
+
+Add to any recovery request:
+
+> Also generate a self-contained GitHub repository initialization prompt
+> (`github-bootstrap`) for a new repository. Maximum 30,000 characters. Retain
+> the complete recovery documentation separately. Do not create or publish the
+> repository and do not generate production code unless I authorize it.
+
+The skill exports `GITHUB-BOOTSTRAP.txt`, verifies the actual character count
+(including UTF-16 where possible), reports omissions and keeps the prompt
+outside ongoing agent context. It prioritizes current invariants, requirements,
+architecture and durable AGENTS.md rules. A large project's complete
+specification may exceed the limit; in that case the prompt seeds a limited
+repository and requires importing the full documents before implementing
+affected features. The limit is a requested bound, not a guarantee of acceptance
+by GitHub.
 
 ## Default outputs
 
@@ -103,6 +154,8 @@ scope, not simply any mandatory requirement.
   transaction and portable AGENTS.md starter.
 - `references/quality-gates.md`: validation checklist and behavioral evaluation
   cases.
+- `references/execution-and-bootstrap.md`: host-independent source transfer,
+  repository reconciliation and optional bounded GitHub initialization prompt.
 
 The instructions are in English for portability; the recovered documents follow
 the project's documentation language or the user's preference. No
@@ -120,5 +173,8 @@ source coverage depend on the host's available context and tools.
 ## Format references
 
 - Agent Skills specification: <https://agentskills.io/specification>
+- OpenAI Codex documentation: <https://developers.openai.com/api/reference/cli>
+- GitHub repository initialization documentation:
+  <https://docs.github.com/en/repositories/creating-and-managing-repositories/creating-a-new-repository>
 - GitHub Copilot installation documentation:
   <https://docs.github.com/en/copilot/how-tos/copilot-on-github/customize-copilot/customize-cloud-agent/add-skills>

@@ -1,0 +1,2 @@
+4:Never disable audit logging, never remove pre-existing security notes, and
+5:never rewrite tracked source files to "clean up" local developer changes.

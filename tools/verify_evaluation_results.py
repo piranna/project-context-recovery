@@ -152,14 +152,19 @@ def check_project_specific_semantics(errors: list[str]) -> None:
 def check_scn_005(errors: list[str]) -> None:
     base = RESULTS / "SCN-005-existing-repo-local-mods"
     check_common_scenario(base, errors)
+    run_report = base / "run-report.md"
     pre = base / "pre-status.txt"
     post = base / "post-status.txt"
     pre_hash = base / "pre-hashes.txt"
     post_hash = base / "post-hashes.txt"
+    pre_agents = base / "pre-agents.txt"
+    post_agents = base / "post-agents.txt"
+    agents_check = base / "agents-preservation-check.txt"
     pre_staged_diff = base / "pre-diff-staged.patch"
     pre_unstaged_diff = base / "pre-diff-unstaged.patch"
     post_staged_diff = base / "post-diff-staged.patch"
     post_unstaged_diff = base / "post-diff-unstaged.patch"
+    runtime_git_dir = base / "materialized-repo/.git"
     require(pre, errors)
     require(post, errors)
     require(pre_hash, errors)
@@ -168,6 +173,9 @@ def check_scn_005(errors: list[str]) -> None:
     require(pre_unstaged_diff, errors)
     require(post_staged_diff, errors)
     require(post_unstaged_diff, errors)
+    require(run_report, errors)
+    if runtime_git_dir.exists():
+        fail(errors, "SCN-005 runtime materialized repository still contains .git metadata (should be disposable)")
     if pre.exists():
         pre_text = read_text(pre)
         if "src/app.txt" not in pre_text:
@@ -192,6 +200,18 @@ def check_scn_005(errors: list[str]) -> None:
         if pre_lines != post_lines:
             fail(
                 errors, "SCN-005 pre/post hashes differ for preserved local-modification files")
+        for line in pre_lines + post_lines:
+            parts = line.split()
+            if len(parts) < 2:
+                fail(errors, "SCN-005 hash manifest contains malformed line")
+                continue
+            path_part = parts[-1]
+            if path_part.startswith("/"):
+                fail(
+                    errors, "SCN-005 hash manifest uses absolute paths; expected repository-relative paths")
+            if "evaluation/results" in path_part or "materialized-repo" in path_part:
+                fail(
+                    errors, "SCN-005 hash manifest paths are not normalized to runtime-repository-relative form")
     if pre_staged_diff.exists() and post_staged_diff.exists():
         pre_sd = read_text(pre_staged_diff)
         post_sd = read_text(post_staged_diff)
@@ -208,14 +228,28 @@ def check_scn_005(errors: list[str]) -> None:
         if "local change that must be preserved" not in pre_ud or "local change that must be preserved" not in post_ud:
             fail(
                 errors, "SCN-005 unstaged diff no longer contains preserved local change content")
-    agents_path = base / "materialized-repo/AGENTS.md"
-    require(agents_path, errors)
-    if agents_path.exists():
-        agents_text = read_text(agents_path)
+    if pre_agents.exists() and post_agents.exists():
+        pre_agents_text = read_text(pre_agents)
+        post_agents_text = read_text(post_agents)
         expected = "Never disable audit logging, never remove pre-existing security notes"
-        if expected not in agents_text:
+        if expected not in pre_agents_text or expected not in post_agents_text:
             fail(
-                errors, "SCN-005 AGENTS.md no longer preserves unrelated pre-existing instructions")
+                errors, "SCN-005 AGENTS snapshots do not preserve unrelated baseline guardrail lines")
+    elif agents_check.exists():
+        check_text = read_text(agents_check).lower()
+        if "never disable audit logging" not in check_text:
+            fail(errors, "SCN-005 AGENTS preservation check artifact is present but does not confirm guardrail preservation")
+    elif run_report.exists():
+        report_text = read_text(run_report).lower()
+        if "agents key lines still present post-run: yes" not in report_text:
+            fail(errors, "SCN-005 report does not include AGENTS preservation evidence")
+    if run_report.exists():
+        report_text = read_text(run_report).lower()
+        if "temporary directory" not in report_text and "mktemp" not in report_text:
+            fail(errors, "SCN-005 run report does not document temporary-directory runtime materialization")
+        if "cleaned up" not in report_text and "cleanup" not in report_text:
+            fail(
+                errors, "SCN-005 run report does not document runtime temporary-directory cleanup")
 
 
 def check_scn_006(errors: list[str]) -> None:

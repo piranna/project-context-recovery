@@ -1,0 +1,7 @@
+diff --git a/src/core.txt b/src/core.txt
+index 3390aa1..cfed754 100644
+--- a/src/core.txt
++++ b/src/core.txt
+@@ -1 +1,2 @@
+ stable core module baseline
++staged change that must be preserved

@@ -35,6 +35,10 @@ Deterministic post-run checks in
 include regression assertions for historical-isolation and
 process-vs-product-separation defects in scenario outputs.
 
+For SCN-005, `materialized-repo/` directories are disposable runtime artifacts.
+Persistent evidence must be stored at scenario root files (status/diff/hash and
+other evidence snapshots), not inside runtime repositories.
+
 ## Running deterministic checks
 
 ```sh

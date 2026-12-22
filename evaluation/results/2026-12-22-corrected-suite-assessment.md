@@ -49,6 +49,8 @@ A later audit found active-document contamination despite prior PASS status:
 
 - Archived pre-fix run artifacts under:
   - `evaluation/results/history/2026-12-22-pre-historical-isolation-fix/`
+- Archived pre-fix SCN-005 runtime-materialization run under:
+  - `evaluation/results/history/2026-12-22-pre-disposable-materialized-fix/`
 - Re-ran affected scenarios with corrected generation constraints:
   - SCN-003
   - SCN-004
@@ -60,6 +62,38 @@ A later audit found active-document contamination despite prior PASS status:
   - SCN-006 active spec contains process/evaluation transport constraints;
   - historical records are missing from `docs/history/*` where required;
   - SCN-006 active supersession replacement (`REQ-HL-241`) is missing.
+  - SCN-005 runtime materialized repo metadata (`materialized-repo/.git`) is
+    retained or AGENTS-preservation evidence is missing.
+- Added disposable-runtime handling guidance and ignore rules:
+  - `materialized-repo/` is runtime-only and ignored by Git.
+  - persistent SCN-005 evidence is captured at scenario root files.
+
+### Fresh-clone-style deterministic validation
+
+Deterministic checks were executed in a temporary directory populated with only
+tracked files (no pre-existing runtime materialized repositories):
+
+- `python -m unittest discover -s tests -p "test_*.py" -v` → PASS
+- `python tools/validate_structural.py` → PASS
+- `python tools/verify_evaluation_results.py` → PASS
+
+## Temporary runtime-repository refactor (SCN-005)
+
+Additional targeted correction completed:
+
+- SCN-005 runtime repositories are now materialized in unique OS temporary
+  directories (`mktemp`) rather than under project checkout.
+- Runtime temporary directories are cleaned up automatically on success/failure
+  via shell trap cleanup.
+- Persistent evidence remains under
+  `evaluation/results/SCN-005-existing-repo-local-mods/` only.
+- Hash manifests use runtime-repository-relative paths (`src/app.txt`,
+  `src/core.txt`, `LOCAL_NOTES.txt`) for cross-environment reproducibility.
+- Obsolete in-checkout `materialized-repo/` directories were removed after
+  confirming they contained fixture-generated runtime data only.
+- Deterministic verifier now asserts no residual `materialized-repo/.git`
+  metadata and checks temporary-directory usage/cleanup evidence in SCN-005 run
+  report.
 
 ### Root-cause determination
 

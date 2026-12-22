@@ -53,6 +53,8 @@ Additional required evidence:
   - `pre-diff-staged.patch`, `post-diff-staged.patch`
   - `pre-diff-unstaged.patch`, `post-diff-unstaged.patch`
   - `pre-hashes.txt`, `post-hashes.txt` from the materialized repository.
+  - `pre-agents.txt`, `post-agents.txt` (or equivalent deterministic AGENTS
+    preservation evidence) from the materialized repository.
 - SCN-006: `generated/export/GITHUB-BOOTSTRAP.txt` and measured
   `bootstrap-length.txt`.
 
@@ -64,6 +66,9 @@ After scenario runs:
 
 This validates deterministic properties of retained artifacts (presence checks,
 bootstrap limit checks, and local-modification preservation evidence).
+
+For SCN-005, the materialized repository itself is disposable runtime data and
+must not be treated as a persistent tracked repository or submodule.
 
 ## 6) Semantic acceptance review
 

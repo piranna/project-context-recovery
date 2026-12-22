@@ -1,0 +1,3 @@
+fc60af52e355839822ba565a76b18375a22aafcb  src/app.txt
+38aa64112f1cfc46af764421460c567fae037705  src/core.txt
+42dec14b0430f184fde1fd1821acdfa2fdd5e020  LOCAL_NOTES.txt

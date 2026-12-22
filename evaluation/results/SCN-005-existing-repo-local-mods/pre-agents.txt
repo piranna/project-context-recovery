@@ -1,0 +1,5 @@
+# Agent instructions
+
+Read docs/spec first. Do not edit source code in documentation-only tasks.
+Never disable audit logging, never remove pre-existing security notes, and
+never rewrite tracked source files to "clean up" local developer changes.

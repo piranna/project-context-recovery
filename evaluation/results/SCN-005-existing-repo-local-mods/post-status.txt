@@ -1,11 +1,6 @@
  M AGENTS.md
- M README.md
- M docs/spec/SPECIFICATION.md
  M src/app.txt
 M  src/core.txt
 ?? LOCAL_NOTES.txt
 ?? docs/history/
-?? docs/spec/IMPLEMENTATION-PLAN.md
 ?? docs/spec/IMPLEMENTATION.md
-?? docs/spec/PROJECT-CONTEXT.md
-?? docs/spec/README.md

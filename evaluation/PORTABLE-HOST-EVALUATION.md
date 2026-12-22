@@ -73,7 +73,7 @@ must not be treated as a persistent tracked repository or submodule.
 ## 6) Semantic acceptance review
 
 Evaluate outcomes against
-[evaluation/scenarios/scenarios.json](/Users/piranna/GitHub/project-context-recovery/evaluation/scenarios/scenarios.json)
+[evaluation/scenarios/scenarios.json](scenarios/scenarios.json)
 using behavior/evidence criteria, not exact textual equality.
 
 Record pass/partial/fail with rationale and links to artifacts.
@@ -81,7 +81,7 @@ Record pass/partial/fail with rationale and links to artifacts.
 ## 7) Compatibility matrix update
 
 Update
-[evaluation/host-compatibility-matrix.md](/Users/piranna/GitHub/project-context-recovery/evaluation/host-compatibility-matrix.md)
+[evaluation/host-compatibility-matrix.md](host-compatibility-matrix.md)
 with:
 
 - host name and version/model if available;

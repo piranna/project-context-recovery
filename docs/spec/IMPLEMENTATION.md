@@ -1,22 +1,22 @@
 # Existing skill implementation
 
 This repository contains the canonical skill package under
-[`skill/`](/Users/piranna/GitHub/project-context-recovery/skill) and supporting
+[`skill/`](../../skill) and supporting
 verification infrastructure under
-[`evaluation/`](/Users/piranna/GitHub/project-context-recovery/evaluation) and
-[`tools/`](/Users/piranna/GitHub/project-context-recovery/tools).
+[`evaluation/`](../../evaluation) and
+[`tools/`](../../tools).
 
 ## Verified package artifacts
 
 The following implementation artifacts are present and readable:
 
-- [skill/SKILL.md](/Users/piranna/GitHub/project-context-recovery/skill/SKILL.md)
-- [skill/README.md](/Users/piranna/GitHub/project-context-recovery/skill/README.md)
-- [skill/references/recovery-protocol.md](/Users/piranna/GitHub/project-context-recovery/skill/references/recovery-protocol.md)
-- [skill/references/artifact-contracts.md](/Users/piranna/GitHub/project-context-recovery/skill/references/artifact-contracts.md)
-- [skill/references/maintenance-protocol.md](/Users/piranna/GitHub/project-context-recovery/skill/references/maintenance-protocol.md)
-- [skill/references/quality-gates.md](/Users/piranna/GitHub/project-context-recovery/skill/references/quality-gates.md)
-- [skill/references/execution-and-bootstrap.md](/Users/piranna/GitHub/project-context-recovery/skill/references/execution-and-bootstrap.md)
+- [skill/SKILL.md](../../skill/SKILL.md)
+- [skill/README.md](../../skill/README.md)
+- [skill/references/recovery-protocol.md](../../skill/references/recovery-protocol.md)
+- [skill/references/artifact-contracts.md](../../skill/references/artifact-contracts.md)
+- [skill/references/maintenance-protocol.md](../../skill/references/maintenance-protocol.md)
+- [skill/references/quality-gates.md](../../skill/references/quality-gates.md)
+- [skill/references/execution-and-bootstrap.md](../../skill/references/execution-and-bootstrap.md)
 
 The package remains Markdown instructions rather than an autonomous executable
 program. Runtime behavior depends on host capabilities and accessible context.
@@ -27,24 +27,24 @@ Three complementary layers are implemented:
 
 1. **Deterministic structural checks**
    - Script:
-     [tools/validate_structural.py](/Users/piranna/GitHub/project-context-recovery/tools/validate_structural.py)
+     [tools/validate_structural.py](../../tools/validate_structural.py)
    - Checks: front matter, local links, required artifacts, identifier
      consistency, package structure, repository-description limits, bootstrap
      limits, and fixture-quality guardrails for semantic scenarios.
 2. **Scenario-based semantic evaluations**
    - Fixtures:
-     [evaluation/fixtures/](/Users/piranna/GitHub/project-context-recovery/evaluation/fixtures)
+     [evaluation/fixtures/](../../evaluation/fixtures)
    - Scenario criteria and REQ/INV traceability:
-     [evaluation/scenarios/scenarios.json](/Users/piranna/GitHub/project-context-recovery/evaluation/scenarios/scenarios.json)
+     [evaluation/scenarios/scenarios.json](../../evaluation/scenarios/scenarios.json)
 3. **Host compatibility and acceptance tracking**
    - Matrix:
-     [evaluation/host-compatibility-matrix.md](/Users/piranna/GitHub/project-context-recovery/evaluation/host-compatibility-matrix.md)
+     [evaluation/host-compatibility-matrix.md](../../evaluation/host-compatibility-matrix.md)
    - Corrected-suite assessment:
-     [evaluation/results/2026-12-22-corrected-suite-assessment.md](/Users/piranna/GitHub/project-context-recovery/evaluation/results/2026-12-22-corrected-suite-assessment.md)
+     [evaluation/results/2026-12-22-corrected-suite-assessment.md](../../evaluation/results/2026-12-22-corrected-suite-assessment.md)
 
 A minimal provenance index for the skill's own specification and decisions is
 maintained in
-[docs/history/SOURCES.md](/Users/piranna/GitHub/project-context-recovery/docs/history/SOURCES.md).
+[docs/history/SOURCES.md](../history/SOURCES.md).
 
 ## Contract-to-implementation mapping status
 
@@ -63,11 +63,11 @@ maintained in
 - Deterministic structural checks are runnable locally and CI-ready.
 - Scenario-based semantic evaluations were executed in the available Copilot
   host context and artifacts were retained under
-  [evaluation/results/](/Users/piranna/GitHub/project-context-recovery/evaluation/results).
+  [evaluation/results/](../../evaluation/results).
 - Deterministic post-run artifact verification is implemented in
-  [tools/verify_evaluation_results.py](/Users/piranna/GitHub/project-context-recovery/tools/verify_evaluation_results.py).
+  [tools/verify_evaluation_results.py](../../tools/verify_evaluation_results.py).
 - Previous summary-only run artifacts were retained as historical evidence under
-  [evaluation/results/history/2026-12-22-summary-fixtures/](/Users/piranna/GitHub/project-context-recovery/evaluation/results/history/2026-12-22-summary-fixtures).
+  [evaluation/results/history/2026-12-22-summary-fixtures/](../../evaluation/results/history/2026-12-22-summary-fixtures).
 - No normative contract changes are introduced by this implementation update.
 
 ## Remaining implementation gaps

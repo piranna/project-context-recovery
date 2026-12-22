@@ -25,6 +25,7 @@ Capture one entry per distinct feature, constraint, behavior, idea, decision or 
 |---|---|
 | ID | Stable `IDEA-...`, existing ID or provisional extraction key |
 | Topic | Domain/component and relevant project |
+| Kind | Invariant candidate, requirement, default, preference, principle, external constraint, implementation decision, idea, evidence, publication |
 | Statement | Specific content, including conditions and exceptions |
 | Origin | User statement, assistant suggestion, source artifact, code observation, or new inference |
 | Intent status | See taxonomy below |
@@ -75,13 +76,28 @@ Use evidence according to the question being answered:
 - Technical feasibility: authoritative documentation for the relevant version, reproducible tests, or clearly qualified investigation.
 - Decision rationale: contemporary explanations; do not substitute a plausible reason if none was recorded.
 
-Existing formally approved requirements should not be silently overturned by an ambiguous discussion. Record the discrepancy and ask for resolution only when needed. A newer assistant suggestion does not override an earlier user decision. If conflicting requirements cannot both hold, keep them as competing candidates, record consequences and avoid imposing either as mandatory until resolved.
+Existing formally approved requirements should not be silently overturned by an ambiguous discussion. Record the discrepancy and ask for resolution only when needed. A newer assistant suggestion does not override an earlier user decision. If conflicting candidates cannot both hold, preserve the last unambiguous approved contract (where one exists), put competing statements and consequences in the archive, and flag affected work as blocked until resolved. If no approved rule can be determined, do not impose either as mandatory.
 
-Distinguish a requirement from its default, a configurable setting from a hard constraint, a design principle from an implementation choice, and an external compatibility contract from an internal technology choice. Preserve exact external standards, public names, data formats, license constraints and version limits when actually part of the product contract.
+Classify invariants using the dedicated rules below. Distinguish a requirement from its default, a configurable setting from a hard constraint, a design principle from an implementation choice, and an external compatibility contract from an internal technology choice. Preserve exact external standards, public names, data formats, license constraints and version limits when actually part of the product contract.
 
 When deriving acceptance tests or architecture improvements not explicitly discussed, label them as derived recommendations, not recovered decisions. Do not invent numerical targets, service levels, dependencies, APIs or dates. If a necessary technical choice is undecided, record options and selection criteria in implementation docs, and mark work depending on that choice as blocked or conditional.
 
-## 5. Thematic completeness sweep
+## 5. Invariants versus other obligations
+
+An invariant is an evidenced property or constraint that must remain true throughout a defined scope (valid states, transitions, operations, configurations, component boundaries or lifecycle phases). An ordinary requirement specifies a capability, response or obligation under stated conditions. Both can be mandatory. A MUST is not sufficient evidence that a rule is an invariant.
+
+- `INV-*`: persistent safety, integrity, architectural or behavioral property. Record the scope, applicable states/transitions, precise predicate or prohibition, permitted exceptions, evidence, enforcement points and verification method. Separate product invariants from implementation-only invariants (the latter belong in IMPLEMENTATION.md, with their own stable IDs such as `IINV-*`).
+- `REQ-*`: capability or behavior, including functional and quality requirements, preconditions, expected results, exceptions and conformance checks.
+- Defaults: initial/fallback values, not rules that must hold after customization. Link to the governing requirement, not a new invariant.
+- Design principles and goals: guide trade-offs but are not automatically testable obligations. Keep them in current project context unless explicitly formalized.
+- External constraints: interoperability, supported platforms or legally required constraints where established; classify as invariant or requirement according to semantics.
+- Implementation choices: selected framework, module, algorithm or internal format. Do not promote them to product invariants without explicit evidence.
+
+Example (generic, not a recovered project rule): an editor may require an undo command (REQ), while its document model must remain internally consistent after every edit or undo (INV). The default undo history limit is neither an invariant nor a fixed requirement unless explicitly specified as such. A configurable single-window mode is not a global invariant if other modes are valid; state the actual conditional scope.
+
+Extract invariant candidates even if not called invariants, but promote only when the evidence establishes the property as enduring within its scope. Label derived candidates as proposed and retain them in the archive until accepted. Avoid inventing universal quantifiers or exceptions. Trace requirements that depend on each invariant; map enforcement and negative/regression tests to it. An invariant may be revised only through explicit authorization and the maintenance protocol, not silently weakened to make implementation easier.
+
+## 6. Thematic completeness sweep
 
 Check each applicable topic, including early and tangential comments. This is a checklist for recovery, not a license to invent requirements for absent topics.
 

@@ -4,7 +4,7 @@ This directory contains reusable evaluation infrastructure for the
 `project-context-recovery` skill implementation.
 
 It is intentionally separate from the distributable skill package in
-[`skill/`](../skill).
+[`skills/project-context-recovery/`](../skills/project-context-recovery).
 
 ## Validation layers
 

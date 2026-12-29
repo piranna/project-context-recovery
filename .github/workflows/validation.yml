@@ -23,3 +23,9 @@ jobs:
 
       - name: Run structural validator against repository
         run: python tools/validate_structural.py
+
+      - name: Verify evaluation result artifacts
+        run: python tools/verify_evaluation_results.py
+
+      - name: Check the skill is discoverable by npx skills
+        run: npx -y skills add . --list | grep -q "project-context-recovery"

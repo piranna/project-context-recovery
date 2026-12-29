@@ -1,22 +1,34 @@
 # Existing skill implementation
 
 This repository contains the canonical skill package under
-[`skill/`](../../skill) and supporting
-verification infrastructure under
-[`evaluation/`](../../evaluation) and
-[`tools/`](../../tools).
+[`skills/project-context-recovery/`](../../skills/project-context-recovery) and
+supporting verification infrastructure under [`evaluation/`](../../evaluation)
+and [`tools/`](../../tools).
 
 ## Verified package artifacts
 
 The following implementation artifacts are present and readable:
 
-- [skill/SKILL.md](../../skill/SKILL.md)
-- [skill/README.md](../../skill/README.md)
-- [skill/references/recovery-protocol.md](../../skill/references/recovery-protocol.md)
-- [skill/references/artifact-contracts.md](../../skill/references/artifact-contracts.md)
-- [skill/references/maintenance-protocol.md](../../skill/references/maintenance-protocol.md)
-- [skill/references/quality-gates.md](../../skill/references/quality-gates.md)
-- [skill/references/execution-and-bootstrap.md](../../skill/references/execution-and-bootstrap.md)
+- [skills/project-context-recovery/SKILL.md](../../skills/project-context-recovery/SKILL.md)
+- [skills/project-context-recovery/README.md](../../skills/project-context-recovery/README.md)
+- [skills/project-context-recovery/references/recovery-protocol.md](../../skills/project-context-recovery/references/recovery-protocol.md)
+- [skills/project-context-recovery/references/artifact-contracts.md](../../skills/project-context-recovery/references/artifact-contracts.md)
+- [skills/project-context-recovery/references/maintenance-protocol.md](../../skills/project-context-recovery/references/maintenance-protocol.md)
+- [skills/project-context-recovery/references/quality-gates.md](../../skills/project-context-recovery/references/quality-gates.md)
+- [skills/project-context-recovery/references/execution-and-bootstrap.md](../../skills/project-context-recovery/references/execution-and-bootstrap.md)
+
+## Distribution and installation
+
+The package directory name equals the skill `name`, which is what
+`gh skill publish` validates and what `gh skill install` and `npx skills add`
+discover under `skills/<name>/SKILL.md`. Installation methods (npx skills,
+`gh skill`, manual copy) are documented in
+[skills/project-context-recovery/README.md](../../skills/project-context-recovery/README.md#install).
+Verified locally on 2026-12-29 against a local checkout:
+`gh skill publish --dry-run` (no errors), `gh skill install --from-local` and
+`npx skills add <path> --skill project-context-recovery -a claude-code`.
+Installation from the remote GitHub repository was not exercised because nothing
+was pushed or published.
 
 The package remains Markdown instructions rather than an autonomous executable
 program. Runtime behavior depends on host capabilities and accessible context.
@@ -26,14 +38,12 @@ program. Runtime behavior depends on host capabilities and accessible context.
 Three complementary layers are implemented:
 
 1. **Deterministic structural checks**
-   - Script:
-     [tools/validate_structural.py](../../tools/validate_structural.py)
+   - Script: [tools/validate_structural.py](../../tools/validate_structural.py)
    - Checks: front matter, local links, required artifacts, identifier
      consistency, package structure, repository-description limits, bootstrap
      limits, and fixture-quality guardrails for semantic scenarios.
 2. **Scenario-based semantic evaluations**
-   - Fixtures:
-     [evaluation/fixtures/](../../evaluation/fixtures)
+   - Fixtures: [evaluation/fixtures/](../../evaluation/fixtures)
    - Scenario criteria and REQ/INV traceability:
      [evaluation/scenarios/scenarios.json](../../evaluation/scenarios/scenarios.json)
 3. **Host compatibility and acceptance tracking**
@@ -43,8 +53,7 @@ Three complementary layers are implemented:
      [evaluation/results/2026-12-22-corrected-suite-assessment.md](../../evaluation/results/2026-12-22-corrected-suite-assessment.md)
 
 A minimal provenance index for the skill's own specification and decisions is
-maintained in
-[docs/history/SOURCES.md](../history/SOURCES.md).
+maintained in [docs/history/SOURCES.md](../history/SOURCES.md).
 
 ## Contract-to-implementation mapping status
 

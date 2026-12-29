@@ -14,7 +14,7 @@ def write(path: Path, content: str) -> None:
 
 
 def make_valid_repo(root: Path) -> None:
-    write(root / "README.md", "# Root\n\nSee [Skill](skill/README.md).\n")
+    write(root / "README.md", "# Root\n\nSee [Skill](skills/project-context-recovery/README.md).\n")
     write(root / "AGENTS.md", "# Agents\n")
     write(
         root / "docs/spec/SPECIFICATION.md",
@@ -32,11 +32,11 @@ def make_valid_repo(root: Path) -> None:
         root / "docs/spec/IMPLEMENTATION.md",
         "# Impl\nINV-SK-01\nREQ-SK-01\nREQ-SK-02\n",
     )
-    write(root / "docs/history/DECISIONS.md", "# Dec\nDEC-SK-01\n")
+    write(root / "docs/history/DECISIONS.md", "# Dec\n- DEC-SK-01\n")
     write(root / "docs/history/SOURCES.md", "# Sources\n")
 
     write(
-        root / "skill/SKILL.md",
+        root / "skills/project-context-recovery/SKILL.md",
         "\n".join(
             [
                 "---",
@@ -51,12 +51,12 @@ def make_valid_repo(root: Path) -> None:
         )
         + "\n",
     )
-    write(root / "skill/README.md", "# Skill README\n")
-    write(root / "skill/references/recovery-protocol.md", "# Ref\n")
-    write(root / "skill/references/artifact-contracts.md", "# Ref\n")
-    write(root / "skill/references/maintenance-protocol.md", "# Ref\n")
-    write(root / "skill/references/quality-gates.md", "# Ref\n")
-    write(root / "skill/references/execution-and-bootstrap.md", "# Ref\n")
+    write(root / "skills/project-context-recovery/README.md", "# Skill README\n")
+    write(root / "skills/project-context-recovery/references/recovery-protocol.md", "# Ref\n")
+    write(root / "skills/project-context-recovery/references/artifact-contracts.md", "# Ref\n")
+    write(root / "skills/project-context-recovery/references/maintenance-protocol.md", "# Ref\n")
+    write(root / "skills/project-context-recovery/references/quality-gates.md", "# Ref\n")
+    write(root / "skills/project-context-recovery/references/execution-and-bootstrap.md", "# Ref\n")
 
     write(root / "evaluation/README.md", "# Eval\n")
     write(root / "evaluation/host-compatibility-matrix.md", "# Matrix\n")
@@ -118,11 +118,60 @@ class ValidateStructuralTests(unittest.TestCase):
 
     def test_malformed_front_matter_detected(self):
         def mutate(root: Path):
-            write(root / "skill/SKILL.md", "name: missing\n")
+            write(root / "skills/project-context-recovery/SKILL.md", "name: missing\n")
 
         tmp, _, errors = self.with_repo(mutate)
         self.addCleanup(tmp.cleanup)
         self.assertTrue(any("front matter" in e for e in errors))
+
+    def test_name_must_match_directory(self):
+        def mutate(root: Path):
+            path = root / "skills/project-context-recovery/SKILL.md"
+            path.write_text(
+                path.read_text().replace("name: project-context-recovery", "name: other-name"),
+                encoding="utf-8",
+            )
+
+        tmp, _, errors = self.with_repo(mutate)
+        self.addCleanup(tmp.cleanup)
+        self.assertTrue(any("does not match its directory name" in e for e in errors))
+
+    def test_missing_skill_md_reports_instead_of_crashing(self):
+        def mutate(root: Path):
+            (root / "skills/project-context-recovery/SKILL.md").unlink()
+
+        tmp, _, errors = self.with_repo(mutate)
+        self.addCleanup(tmp.cleanup)
+        self.assertTrue(any("Missing required file" in e for e in errors))
+
+    def test_citation_of_identifier_is_not_a_duplicate(self):
+        def mutate(root: Path):
+            write(root / "docs/history/DECISIONS.md",
+                  "# Dec\n- DEC-SK-01: first\n- DEC-SK-02: supersedes DEC-SK-01\n")
+
+        tmp, _, errors = self.with_repo(mutate)
+        self.addCleanup(tmp.cleanup)
+        self.assertEqual(errors, [])
+
+    def test_link_with_parentheses_and_code_blocks(self):
+        def mutate(root: Path):
+            write(root / "README.md",
+                  "[ok](https://example.com/a_(b))\n```\n[x](missing.md)\n```\n`[y](gone.md)`\n")
+
+        tmp, _, errors = self.with_repo(mutate)
+        self.addCleanup(tmp.cleanup)
+        self.assertEqual(errors, [])
+
+    def test_version_must_be_under_metadata(self):
+        def mutate(root: Path):
+            path = root / "skills/project-context-recovery/SKILL.md"
+            path.write_text(
+                path.read_text().replace('metadata:\n  version: "1.0.0"', 'metadata:\n  other: x\n# version: "1.0.0"'),
+                encoding="utf-8")
+
+        tmp, _, errors = self.with_repo(mutate)
+        self.addCleanup(tmp.cleanup)
+        self.assertTrue(any("metadata.version" in e or "semver" in e for e in errors))
 
     def test_broken_link_detected(self):
         def mutate(root: Path):
@@ -134,7 +183,7 @@ class ValidateStructuralTests(unittest.TestCase):
 
     def test_missing_artifact_detected(self):
         def mutate(root: Path):
-            (root / "skill/references/quality-gates.md").unlink()
+            (root / "skills/project-context-recovery/references/quality-gates.md").unlink()
 
         tmp, _, errors = self.with_repo(mutate)
         self.addCleanup(tmp.cleanup)
@@ -144,7 +193,7 @@ class ValidateStructuralTests(unittest.TestCase):
         def mutate(root: Path):
             write(
                 root / "docs/spec/SPECIFICATION.md",
-                "# Spec\nINV-SK-01\nREQ-SK-01\nREQ-SK-01\n",
+                "# Spec\n- INV-SK-01\n- REQ-SK-01\n- REQ-SK-01\n",
             )
 
         tmp, _, errors = self.with_repo(mutate)

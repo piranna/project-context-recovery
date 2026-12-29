@@ -20,23 +20,32 @@ REQUIRED_FILES = [
     "docs/spec/SPECIFICATION.md",
     "docs/spec/IMPLEMENTATION.md",
     "docs/history/DECISIONS.md",
-    "skill/SKILL.md",
-    "skill/README.md",
-    "skill/references/recovery-protocol.md",
-    "skill/references/artifact-contracts.md",
-    "skill/references/maintenance-protocol.md",
-    "skill/references/quality-gates.md",
-    "skill/references/execution-and-bootstrap.md",
+    "skills/project-context-recovery/SKILL.md",
+    "skills/project-context-recovery/README.md",
+    "skills/project-context-recovery/references/recovery-protocol.md",
+    "skills/project-context-recovery/references/artifact-contracts.md",
+    "skills/project-context-recovery/references/maintenance-protocol.md",
+    "skills/project-context-recovery/references/quality-gates.md",
+    "skills/project-context-recovery/references/execution-and-bootstrap.md",
     "evaluation/README.md",
     "evaluation/scenarios/scenarios.json",
     "evaluation/host-compatibility-matrix.md",
     "docs/history/SOURCES.md",
 ]
 
-LINK_RE = re.compile(r"\[[^\]]+\]\(([^)]+)\)")
+LINK_RE = re.compile(r"\[[^\]]+\]\(((?:[^()\s]|\([^()]*\))+)(?:\s+\"[^\"]*\")?\)")
+FENCE_RE = re.compile(r"^(```|~~~).*?^\1[ \t]*$", re.MULTILINE | re.DOTALL)
+INLINE_CODE_RE = re.compile(r"`[^`\n]*`")
 INV_RE = re.compile(r"\bINV-SK-\d+\b")
 REQ_RE = re.compile(r"\bREQ-SK-\d+\b")
 DEC_RE = re.compile(r"\bDEC-SK-\d+\b")
+
+
+def definitions(pattern: str, text: str) -> list[str]:
+    """Identifiers *defined* (list item, table row or heading start), not cited."""
+    rx = re.compile(
+        r"^[ \t]*(?:[-*+]|\d+\.|#+|\|)[ \t]+\**(" + pattern + r")\b", re.MULTILINE)
+    return rx.findall(text)
 
 
 def utf16_units(value: str) -> int:
@@ -58,31 +67,57 @@ def check_required_files(root: Path, errors: list[str]) -> None:
 
 
 def check_front_matter(root: Path, errors: list[str]) -> None:
-    path = root / "skill/SKILL.md"
-    text = read(path)
+    path = root / "skills/project-context-recovery/SKILL.md"
+    if not path.exists():
+        return  # reported by check_required_files
+    text = read(path).replace("\r\n", "\n")
     if not text.startswith("---\n"):
-        fail(errors, "skill/SKILL.md missing YAML front matter start")
+        fail(errors, "skills/project-context-recovery/SKILL.md missing YAML front matter start")
         return
     end = text.find("\n---\n", 4)
     if end == -1:
-        fail(errors, "skill/SKILL.md missing YAML front matter end")
+        fail(errors, "skills/project-context-recovery/SKILL.md missing YAML front matter end")
         return
 
     block = text[4:end]
-    required_keys = ["name:", "description:", "metadata:", "version:"]
-    for key in required_keys:
-        if key not in block:
+    top_keys = set(re.findall(r"^([A-Za-z][\w-]*):", block, flags=re.MULTILINE))
+    for key in ("name", "description", "metadata"):
+        if key not in top_keys:
             fail(
-                errors, f"skill/SKILL.md front matter missing key token: {key}")
+                errors, f"skills/project-context-recovery/SKILL.md front matter missing top-level key: {key}")
+    if "metadata" in top_keys and not re.search(
+            r"^metadata:[^\n]*\n(?:[ \t]+[^\n]*\n)*?[ \t]+version:", block + "\n", flags=re.MULTILINE):
+        fail(errors, "skills/project-context-recovery/SKILL.md front matter missing metadata.version")
 
     name_match = re.search(r"^name:\s*(.+)$", block, flags=re.MULTILINE)
     if not name_match or not name_match.group(1).strip():
-        fail(errors, "skill/SKILL.md front matter has empty name")
+        fail(errors, "skills/project-context-recovery/SKILL.md front matter has empty name")
+
+    # Agent Skills spec + `gh skill publish`: name must be 1-64 chars of
+    # lowercase letters, digits and hyphens, and equal the parent directory.
+    if name_match:
+        name = name_match.group(1).strip().strip("\"'")
+        if not re.fullmatch(r"[a-z0-9]+(-[a-z0-9]+)*", name) or len(name) > 64:
+            fail(errors, f"SKILL.md name is not a valid Agent Skills name: {name!r}")
+        if name != path.parent.name:
+            fail(
+                errors,
+                f"SKILL.md name {name!r} does not match its directory name "
+                f"{path.parent.name!r} (required by gh skill and npx skills)",
+            )
+    desc_match = re.search(
+        r"^description:[ \t]*(.*(?:\n[ \t]+.*)*)", block, flags=re.MULTILINE)
+    if desc_match:
+        desc = " ".join(desc_match.group(1).split())
+        if not desc:
+            fail(errors, "SKILL.md front matter has empty description")
+        elif len(desc) > 1024:
+            fail(errors, f"SKILL.md description exceeds 1024 characters ({len(desc)})")
 
     version_match = re.search(
         r'^\s*version:\s*"(\d+\.\d+\.\d+)"\s*$', block, flags=re.MULTILINE)
     if not version_match:
-        fail(errors, "skill/SKILL.md front matter version is missing or not semver x.y.z")
+        fail(errors, "skills/project-context-recovery/SKILL.md front matter version is missing or not semver x.y.z")
 
 
 def check_local_links(root: Path, errors: list[str]) -> None:
@@ -90,7 +125,7 @@ def check_local_links(root: Path, errors: list[str]) -> None:
     for md in markdown_files:
         if ".git" in md.parts:
             continue
-        text = read(md)
+        text = INLINE_CODE_RE.sub("", FENCE_RE.sub("", read(md)))
         for match in LINK_RE.finditer(text):
             target = match.group(1).strip()
             if target.startswith(("http://", "https://", "mailto:", "#")):
@@ -115,9 +150,11 @@ def check_identifier_consistency(root: Path, errors: list[str]) -> None:
     implementation = read(root / "docs/spec/IMPLEMENTATION.md")
     decisions = read(root / "docs/history/DECISIONS.md")
 
-    inv_ids = INV_RE.findall(spec)
-    req_ids = REQ_RE.findall(spec)
-    dec_ids = DEC_RE.findall(decisions)
+    # Uniqueness is judged on definitions; later citations of an identifier
+    # (for example "supersedes DEC-SK-05") are legitimate.
+    inv_ids = definitions(r"INV-SK-\d+", spec)
+    req_ids = definitions(r"REQ-SK-\d+", spec)
+    dec_ids = definitions(r"DEC-SK-\d+", decisions)
 
     if not inv_ids:
         fail(errors, "No INV-SK-* identifiers found in docs/spec/SPECIFICATION.md")
@@ -133,7 +170,7 @@ def check_identifier_consistency(root: Path, errors: list[str]) -> None:
     if not unique(dec_ids):
         fail(errors, "Duplicate DEC-SK-* identifiers in docs/history/DECISIONS.md")
 
-    for ident in sorted(set(inv_ids + req_ids)):
+    for ident in sorted(set(INV_RE.findall(spec) + REQ_RE.findall(spec))):
         if ident not in implementation:
             fail(
                 errors,
@@ -217,15 +254,15 @@ def check_scenarios(root: Path, errors: list[str]) -> None:
 
 
 def check_package_structure(root: Path, errors: list[str]) -> None:
-    skill_dir = root / "skill"
+    skill_dir = root / "skills/project-context-recovery"
     if not skill_dir.exists():
-        fail(errors, "Missing skill/ directory")
+        fail(errors, "Missing skills/project-context-recovery/ directory")
         return
     expected = {"README.md", "SKILL.md", "references"}
     actual = {p.name for p in skill_dir.iterdir()}
     for item in expected:
         if item not in actual:
-            fail(errors, f"skill/ missing required entry: {item}")
+            fail(errors, f"skills/project-context-recovery/ missing required entry: {item}")
 
     refs_dir = skill_dir / "references"
     expected_refs = {
@@ -238,7 +275,7 @@ def check_package_structure(root: Path, errors: list[str]) -> None:
     actual_refs = {p.name for p in refs_dir.glob("*.md")}
     for ref in expected_refs:
         if ref not in actual_refs:
-            fail(errors, f"skill/references missing file: {ref}")
+            fail(errors, f"skills/project-context-recovery/references missing file: {ref}")
 
 
 def check_repository_descriptions(root: Path, errors: list[str]) -> None:

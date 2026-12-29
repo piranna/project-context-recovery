@@ -13,6 +13,7 @@ description:
   context. Use for conversation-to-spec, project handover, architecture
   recovery, context migration, or preparing an existing project for a coding
   agent. Optionally generate a bounded GitHub repository initialization prompt.
+license: MIT
 metadata:
   version: "2.2.0"
 ---

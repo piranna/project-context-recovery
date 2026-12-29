@@ -29,3 +29,19 @@ into active instructions.
   default budget (not a confirmed platform limit). The independent repository
   keeps the skill in `skill/`; ZIP duplication in version control is avoided. No
   remote repository was created or published.
+
+- DEC-SK-06: 2026-12-29, package relocation for standard installers. Retired
+  clause (from the v2.2.0 entry above and the former AGENTS.md): "The
+  independent repository keeps the skill in `skill/`" / "Maintain the existing
+  skill in `skill/`". Successor: the canonical package lives at
+  `skills/project-context-recovery/`; ZIP duplication in version control is
+  still avoided. Reason: `gh skill publish` rejects a skill whose directory name
+  differs from its `name`
+  (`name "project-context-recovery" does not match directory name "skill"`), and
+  `skills/<name>/SKILL.md` is the layout both `gh skill install` and
+  `npx skills add` document. Authorization: the maintainer's explicit request in
+  the 2026-12-29 session to support `npx skills`, `gh skill` and manual
+  installation. Skill behavior and invariants are unchanged; the `license` front
+  matter field was added. Active rules, validator, tests, mappings and links
+  were updated; older evaluation run reports under `evaluation/results/` keep
+  their original `skill/` wording as historical records.

@@ -1,4 +1,7 @@
-# Project Context Recovery
+# Project Context Recovery (skill package)
+
+This directory is the distributable Agent Skill. Maintainer documentation lives
+in the [repository root](../../README.md).
 
 A reusable Agent Skill that turns project discussions into a durable, traceable
 specification and continuously maintainable human/agent development context,
@@ -6,45 +9,136 @@ including the ideas that never made it into the final design.
 
 ## Install
 
-Use this file as the authoritative installation guide.
+The installable unit is the **whole skill directory**, not only `SKILL.md`: the
+workflow in `SKILL.md` loads the files in `references/` on demand. In this
+repository that directory is `skills/project-context-recovery/`; its name must
+equal the skill `name` (`project-context-recovery`) in every method below.
 
-Install the complete skill package (this directory), not only `SKILL.md`. For
-GitHub Copilot, documented project-level locations include `.github/skills/` and
-`.agents/skills/`; a personal installation can use `~/.copilot/skills/` or
-`~/.agents/skills/`.
+Pick one method.
 
-Two common installation sources:
-
-- **Distributable package source:** a directory already named
-  `project-context-recovery/` containing `SKILL.md` and `references/`.
-- **Repository checkout source:** this repository stores the package in
-  `skill/`; copy that directory to the destination under the name
-  `project-context-recovery`.
-
-For a personal installation from this repository checkout:
+### 1. `npx skills` (any supported agent)
 
 ```sh
+# Interactive: choose agents and project/global scope
+npx skills add piranna/project-context-recovery
+
+# Non-interactive: project scope, Claude Code only
+npx skills add piranna/project-context-recovery --skill project-context-recovery -a claude-code -y
+
+# Global (user-level) instead of project-level
+npx skills add piranna/project-context-recovery --skill project-context-recovery -g
+```
+
+Manage it later with `npx skills list`, `npx skills update` and
+`npx skills remove project-context-recovery`. Use
+`npx skills add <path-to-checkout> --list` to confirm that a local checkout is
+discoverable.
+
+### 2. GitHub CLI (`gh skill`, preview)
+
+```sh
+# Project scope (default); GitHub Copilot is the default agent
+gh skill install piranna/project-context-recovery project-context-recovery
+
+# Another agent, user scope
+gh skill install piranna/project-context-recovery project-context-recovery --agent claude-code --scope user
+
+# Pin a tag or commit, or install from a local checkout
+gh skill install piranna/project-context-recovery project-context-recovery --pin <tag-or-sha>
+gh skill install --from-local . project-context-recovery
+```
+
+`gh skill update` refreshes installed skills. `gh skill install` records the
+source in the installed `SKILL.md` front matter so that updates can be detected;
+do not copy that modified file back into this repository. Run
+`gh skill install --help` for the list of `--agent` values.
+
+### 3. Manual installation
+
+Copy the directory (not the repository root) to a skill discovery location,
+named `project-context-recovery`:
+
+| Host                                                                          | Project scope     | User scope           |
+| ----------------------------------------------------------------------------- | ----------------- | -------------------- |
+| Shared (Codex, GitHub Copilot, Cursor, Gemini CLI, Amp, Cline, OpenCode, ...) | `.agents/skills/` | `~/.agents/skills/`  |
+| Claude Code                                                                   | `.claude/skills/` | `~/.claude/skills/`  |
+| GitHub Copilot                                                                | `.github/skills/` | `~/.copilot/skills/` |
+
+Locations vary by host and version; check your host's documentation.
+
+```sh
+# From a repository checkout; run from the repository root
 mkdir -p ~/.agents/skills
-# Only run the copy if the target does not already exist.
-cp -R skill ~/.agents/skills/project-context-recovery
+test -e ~/.agents/skills/project-context-recovery && echo "already installed" \
+  || cp -R skills/project-context-recovery ~/.agents/skills/project-context-recovery
 ```
 
-For a personal Copilot installation from a distributable package extracted in
-the current directory:
+From a distributable ZIP (a transport artifact; its top level must already be
+the `project-context-recovery/` directory), extract it and copy that directory
+the same way. Inspect or back up an existing installation before replacing it.
+
+Do not install from the repository root: it contains the maintainer
+documentation, evaluation material and tools, not a skill.
+
+### Claude Code and Codex step by step
+
+**Claude Code** reads skills from `~/.claude/skills/<name>/` (user) and
+`.claude/skills/<name>/` (project).
 
 ```sh
-mkdir -p ~/.copilot/skills
-# Check that a previous installation does not already exist before copying.
-cp -R project-context-recovery ~/.copilot/skills/
+# Recommended
+npx skills add piranna/project-context-recovery --skill project-context-recovery -a claude-code -g
+
+# Manual, from a checkout
+mkdir -p ~/.claude/skills
+test -e ~/.claude/skills/project-context-recovery \
+  || cp -R skills/project-context-recovery ~/.claude/skills/project-context-recovery
 ```
 
-The skill requires access to the actual conversation or an exported transcript
-to recover it exhaustively. An agent in an IDE does not automatically gain
-access to conversations from another chat service. Provide that export
-explicitly if needed. If the chat host supports file uploads but not skill
-discovery, attach `SKILL.md` and all files in `references/` and ask the
-assistant to follow them. This is a manual use of the instructions, not an
-installed skill in that host.
+Restart Claude Code (or open a new session). The skill appears as
+`project-context-recovery` and can be invoked with `/project-context-recovery`
+or by describing the task.
+
+**Codex** reads skills from `~/.agents/skills/<name>/` (user) and
+`.agents/skills/<name>/` (project, from the repository root upward).
+
+```sh
+# Recommended
+npx skills add piranna/project-context-recovery --skill project-context-recovery -a codex -g
+
+# Manual, from a checkout
+mkdir -p ~/.agents/skills
+test -e ~/.agents/skills/project-context-recovery \
+  || cp -R skills/project-context-recovery ~/.agents/skills/project-context-recovery
+```
+
+Restart Codex, then invoke it with `$project-context-recovery` or by naming it
+in the prompt. `gh skill install ... --agent codex` places it in the same shared
+`.agents/skills` directory at project scope.
+
+Both can be installed at once: `-a claude-code -a codex`. Locations and
+invocation syntax can change between host versions; check the host's
+documentation if the skill is not listed.
+
+### Chat hosts without skill discovery
+
+Attach `SKILL.md` and every file in `references/` (or the full ZIP) and ask the
+assistant to follow them. This is manual use of the instructions, not an
+installed skill. See
+[Where to run it](#where-to-run-it-and-how-to-identify-a-conversation).
+
+### Verify the installation
+
+Start a new agent session (most hosts read skills at startup) and ask for
+`project-context-recovery` by name, or list installed skills with
+`npx skills list` / `gh skill list`. The installed directory must contain
+`SKILL.md` and `references/`.
+
+### Requirements
+
+The skill needs the actual conversation or an exported transcript to recover it
+exhaustively. An agent in an IDE does not automatically gain access to
+conversations from another chat service; provide that export explicitly.
 
 ## Where to run it and how to identify a conversation
 
@@ -63,15 +157,6 @@ See the host's documentation for cloud-agent access and additional locations. A
 URL, title or chat ID can be used as a locator only if the host can actually
 retrieve it. An export or attachment is the most portable input. Do not publish
 a private conversation just to transfer it.
-
-For a personal installation shared by compatible local agents, extract the ZIP,
-then:
-
-```sh
-mkdir -p ~/.agents/skills
-# Inspect or back up an existing installation before replacing it.
-cp -R project-context-recovery ~/.agents/skills/
-```
 
 **Two-stage recovery:** produce full documentation in the source chat, extract
 to a staging directory, and ask Codex or Copilot to reconcile it with the
@@ -195,7 +280,7 @@ source coverage depend on the host's available context and tools.
 ## Format references
 
 - Agent Skills specification: <https://agentskills.io/specification>
-- OpenAI Codex documentation: <https://developers.openai.com/api/reference/cli>
+- OpenAI Codex documentation: <https://developers.openai.com/codex/skills>
 - GitHub repository initialization documentation:
   <https://docs.github.com/en/repositories/creating-and-managing-repositories/creating-a-new-repository>
 - GitHub Copilot installation documentation:

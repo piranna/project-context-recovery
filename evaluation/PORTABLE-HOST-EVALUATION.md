@@ -6,7 +6,7 @@ the skill contract.
 
 ## 1) Preconditions
 
-- Repository checkout with current `skill/`, `evaluation/`, and `tools/`.
+- Repository checkout with current `skills/project-context-recovery/`, `evaluation/`, and `tools/`.
 - Deterministic checks pass:
   - `python tools/validate_structural.py`
   - `python -m unittest discover -s tests -p "test_*.py" -v`
@@ -20,7 +20,7 @@ For each scenario:
 1. Start a fresh host session/context.
 2. Provide only:
    - scenario fixture input;
-   - canonical skill package (`skill/SKILL.md` + `skill/references/`).
+   - canonical skill package (`skills/project-context-recovery/SKILL.md` + `skills/project-context-recovery/references/`).
 3. Do not provide:
    - expected outputs;
    - acceptance criteria;
